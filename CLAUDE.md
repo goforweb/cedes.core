@@ -12,7 +12,7 @@ The site id is `sitecedes`. The UI is in French: write new labels, messages and 
 - Many content types using **Dexterity**
 - Build system: **zc.buildout** + **mr.developer** (`buildout.cedes/buildout.cfg` extends `dev.cfg` and `transmo.cfg`)
 - Templates: **TAL/TALES** page templates (`.pt`); template overrides through **z3c.jbot** (`browser/jbot/`)
-- PDF generation: **xhtml2pdf** (pisa) for structured-folder PDFs; **PyPDF2** and **ghostscript** for GoPress article PDFs
+- PDF generation: **xhtml2pdf** (pisa) for structured-folder PDFs; **ghostscript** (page images to PDF) and **PyPDF2** (grouped articles) for belga.press imports
 - Search/dashboard: **eea.facetednavigation**
 - Likes: **cioppino.twothumbs**; home carousel: **ftw.slider**
 
@@ -40,8 +40,8 @@ The site id is `sitecedes`. The UI is in French: write new labels, messages and 
 - **Accounting is stubbed**: `CedesMemberData.bill_credits` always records a failed accounting and emails the managers; managers fix it by hand with `@@member-fix-failed-accounting`.
 - **Mail**: `utils.send_mail` currently sends every email to `EXTRA_MAIL_TO` (`config.py`), whatever the recipient. In dev, `Products.PrintingMailHost` prints mails instead of sending them.
 - **Night tasks run at startup**: every Zope process start calls `@@cedes-night-tasks` (`events.onZopeProcessStarting`), at most once a day. It sends reminder and expiry emails and resets expired credits.
-- **Files outside the ZODB**: generated `DossierStructure` PDFs in `var/dossier-structure/<id>.pdf` (`@@generate_pdf` writes, `@@pdf` charges and serves); GoPress metadata and backups in `var/gopress/`. Importing `pisa.py`, `gopress/config.py` or `config.py` needs the `BUILDOUT_DIR` and `INSTANCE_HOME` env vars, which the instance sets.
-- **GoPress** (`gopress/`): manager-only import of press articles from the GoPress web service as `ArticlePayant`.
+- **Files outside the ZODB**: generated `DossierStructure` PDFs in `var/dossier-structure/<id>.pdf` (`@@generate_pdf` writes, `@@pdf` charges and serves); belga.press metadata (`metadatas.xml`), HTML, page images and PDFs by label, and backups in `var/belgapress/`. Importing `pisa.py`, `belgapress/config.py` or `config.py` needs the `BUILDOUT_DIR` and `INSTANCE_HOME` env vars, which the instance sets.
+- **belga.press** (`belgapress/`): manager-only import of press articles as `ArticlePayant` (`@@belgapress_import`). Ported from `belgapress/` of `Products.cedes`, the Plone 4 version in production until cedes.core replaces it. `synchronize` gets an OAuth token from the Belga SSO with `curl` (the client secret comes from the `BELGAPRESS_AUTH_CLIENT_SECRET` env var), reads labels and articles from the API, downloads page images with `curl` and turns them into PDFs with `gs`.
 - **Caching**: `cache.py` provides volatile cache keys; call `invalidate_cachekey_volatile_for(<name>)` when the cached data changes (e.g. `cedes.core.Theme` after a theme change). `monkey.py` adds RAM caching to Plone member and principal lookups.
 - **Overrides**: `overrides.zcml` replaces the member data adapter, navigation and recent portlets, and the users/groups/principals vocabularies.
 - **Migration**: `pipelines/` is the transmogrifier import from the former site, loaded only when `plone.app.transmogrifier` is installed (`transmo.cfg`). Its `README.rst` belongs to another project.
@@ -63,12 +63,15 @@ Imports follow isort's Plone style: one name per `from` line, `from` imports bef
 
 ## Running tests
 
-The package has no tests yet: `bin/test -s cedes.core` runs nothing until a `tests/` package with a `plone.app.testing` layer is added (the `test` extra already lists the dependencies).
-
 ```bash
 # From the buildout root (buildout.cedes/)
-bin/test -s cedes.core # All tests
+bin/test -s cedes.core                       # All tests
+bin/test -s cedes.core -t test_onThemeAdded  # One test (unanchored name)
 ```
+
+- Modules read `BUILDOUT_DIR` and `INSTANCE_HOME` at import; `bin/test` gets them from `[testenv]` in `buildout.cedes/dev.cfg`.
+- `testing.py` defines `CEDES_CORE_INTEGRATION_TESTING`. It loads the dependencies' ZCML explicitly (no z3c.autoinclude in tests) and creates `/plan`, a `PlanClassement` with the criteria of `faceted_conf/plan.xml`.
+- Write tests with the `imio-plone:plone-write-tests` skill: one `tests/test_<module>.py` per module, one test method per tested method.
 
 ## Branches and buildout.cfg
 

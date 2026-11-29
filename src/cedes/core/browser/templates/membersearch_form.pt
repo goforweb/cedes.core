@@ -21,7 +21,8 @@
                tal:define="listing_allowed python: checkPermission('List portal members', here);
                            results python:listing_allowed and view.results;
                            Batch python:modules['Products.CMFPlone'].Batch;
-                           b_size python:view.b_size;b_start python:0;b_start request/b_start | b_start;">
+                           b_size python:view.b_size;b_start python:0;b_start request/b_start | b_start;
+                           icons python:context.restrictedTraverse('@@iconresolver');">
             <h1 class="documentFirstHeading"
                 i18n:translate="heading_search_results">Search results</h1>
 
@@ -42,10 +43,10 @@
                     </div>
 
                     <a tal:attributes="href string:${portal_url}/Members">
-                      <span class="glyphicon glyphicon-search bold" />
+                      <tal:icon replace="structure python:icons.tag('search')" />
                       Nouvelle recherche</a>&nbsp;&nbsp;&nbsp;
                     <a href="">
-                      <span class="glyphicon glyphicon-refresh bold" />
+                      <tal:icon replace="structure python:icons.tag('arrow-clockwise')" />
                       Actualiser les résultats
                     </a>
 
@@ -102,60 +103,60 @@
                                 <td tal:content="python: result['account_balance']">Account balance</td>
                                 <td>
                                     <a target="_blank" tal:attributes="href python:portal_url + '/@@personal-information?userid=' + userid;">
-                                        <span title="Editer le profil" class="icon-edit bold" />
+                                        <span title="Editer le profil" tal:content="structure python:icons.tag('pencil')" />
                                     </a>
                                 </td>
                                 <td>
                                     <a tal:attributes="href python:portal_url + '/Members/@@member-account-details?userid=' + userid;">
-                                        <span title="Historique" class="icon-history bold" />
+                                        <span title="Historique" tal:content="structure python:icons.tag('clock-history')" />
                                     </a>
                                 </td>
                                 <td>
                                   <a tal:condition="python: not (not result['member_type'] == 'CeDES Free' and result['last_payment_date'] and result['expiration_date'] < view.now and not result['has_bill_waiting_payment'])"
                                      tal:attributes="href python:portal_url + '/Members/@@member-credit?userid=' + userid;">
                                     <span title="Créditer le compte"
-                                          class="glyphicon glyphicon-piggy-bank" />
+                                          tal:content="structure python:icons.tag('piggy-bank')" />
                                   </a>
                                   <span tal:condition="python: not result['member_type'] == 'CeDES Free' and result['last_payment_date'] and result['expiration_date'] < view.now and not result['has_bill_waiting_payment']"
                                         title="Les crédits de ce membre 100% sont expirés.  Repassez manuellement ce membre en Free avant de pouvoir le créditer sinon ses crédits seront annulés cette nuit"
-                                        class="glyphicon glyphicon-piggy-bank disabled" />
+                                        tal:content="structure python:icons.tag('piggy-bank', tag_class='disabled')" />
                                 </td>
                                 <td>
                                   <a tal:condition="python: result['member_type'] == 'CeDES 100%'"
                                      href="#"
                                      tal:attributes="href python:portal_url + '/@@member-renew?userid=' + userid;">
                                     <span title="Renouveler l'abonnement"
-                                          class="glyphicon glyphicon-refresh" />
+                                          tal:content="structure python:icons.tag('arrow-clockwise')" />
                                   </a>
                                   <span tal:condition="not: python: result['member_type'] == 'CeDES 100%'"
                                         title="Faites passer ce membre en CeDES 100% avant de pouvoir renouveler son abonnement"
-                                        class="glyphicon glyphicon-refresh disabled" />
+                                        tal:content="structure python:icons.tag('arrow-clockwise', tag_class='disabled')" />
                                 </td>
                                 <td>
                                   <a tal:condition="python: result['has_failed_accounting_f']"
                                      href="#"
                                      tal:attributes="href string:${portal_url}/Members/@@member-fix-failed-accounting?userid=${userid}&accounting_mode=F;">
                                     <span title="Annuler la facture échouée, ceci créera une facture en attente de paiement et l'enverra au membre par e-mail"
-                                          class="glyphicon glyphicon-remove-sign mode-f" />
+                                          tal:content="structure python:icons.tag('x-circle-fill', tag_class='mode-f')" />
                                   </a>
                                   <a tal:condition="python: result['has_failed_accounting_n']"
                                      href="#"
                                      tal:attributes="href string:${portal_url}/Members/@@member-fix-failed-accounting?userid=${userid}&accounting_mode=N;">
                                     <span title="Annuler la note de crédit échouée, ceci créera une note de crédit, l'enverra par e-mail au membre et annulera la facture en attente de paiement"
-                                          class="glyphicon glyphicon-remove-sign mode-n" />
+                                          tal:content="structure python:icons.tag('x-circle-fill', tag_class='mode-n')" />
                                   </a>
                                   <span tal:condition="python: not result['has_failed_accounting_f'] and not result['has_failed_accounting_n']"
                                        title="Ce membre n'a pas de facture échouée en attente"
-                                       class="glyphicon glyphicon-remove-sign disabled" />
+                                       tal:content="structure python:icons.tag('x-circle-fill', tag_class='disabled')" />
                                 </td>
                                 <td>
                                     <a tal:attributes="href python:portal_url + '/Members/@@member-debug?userid=' + userid;">
-                                        <span title="Debug" class="glyphicon glyphicon-zoom-in bold" />
+                                        <span title="Debug" tal:content="structure python:icons.tag('zoom-in')" />
                                     </a>
                                 </td>
                                 <td>
                                     <a href="#" tal:attributes="onclick python:'event.preventDefault();;confirmDeleteMember(\'%s\')' % userid;">
-                                        <span title="Supprimer le compte" class="glyphicon glyphicon-remove bold highlight-red" />
+                                        <span title="Supprimer le compte" tal:content="structure python:icons.tag('x-lg', tag_class='highlight-red')" />
                                     </a>
                                 </td>
                             </tal:block>

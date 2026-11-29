@@ -7,6 +7,8 @@
 
     <utility component="cedes.core.vocabularies.SearchableTypesVocabularyFactory"
              name="cedes.core.vocabularies.searchabletypesvocabulary" />
+    <utility component="cedes.core.vocabularies.CurrentUserLikesVocabularyFactory"
+             name="cedes.core.vocabularies.currentuserlikesvocabulary" />
     <utility component="cedes.core.vocabularies.FacetedSortingVocabularyFactory"
              name="cedes.core.vocabularies.facetedsortingvocabulary" />
     <utility component="cedes.core.vocabularies.CountriesVocabularyFactory"

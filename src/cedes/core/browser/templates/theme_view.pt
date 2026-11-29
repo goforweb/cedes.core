@@ -22,10 +22,11 @@
 
         <tal:notRoot condition="not:is_root">
         <tal:defines define="results python: context.restrictedTraverse('@@common-result-listing').searchForThemeView();
-                             sons python:context.restrictedTraverse('@@contentlisting')();">
+                             sons python:context.restrictedTraverse('@@contentlisting')();
+                             icons python:context.restrictedTraverse('@@iconresolver');">
         <div tal:repeat="son sons">
           <a tal:attributes="href python: son.getURL()">
-            <span class="glyphicon glyphicon-triangle-right" />
+            <tal:icon replace="structure python:icons.tag('caret-right-fill', tag_class='theme-son-icon')" />
             <span tal:replace="python: son.Title()"/>
           </a>
         </div>

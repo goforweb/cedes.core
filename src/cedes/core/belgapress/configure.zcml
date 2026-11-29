@@ -3,10 +3,11 @@
            xmlns:five="http://namespaces.zope.org/five"
            xmlns:plone="http://namespaces.plone.org/plone">
 
+    <!-- Products.cedes uses zope.Public, only managers use these views -->
     <browser:view
         for="*"
-        name="gopress"
-        class=".views.GoPressView"
+        name="belgapress"
+        class=".views.BelgaPressView"
         permission="zope2.ViewManagementScreens"
         allowed_attributes="synchronize" />
 
@@ -17,7 +18,7 @@
         permission="zope2.ViewManagementScreens"
         allowed_attributes="getFoldersInformation
                             getArticlesInformation
-			    upload_article
+                            upload_article
                             merge_and_upload_articles" />
 
     <browser:view
@@ -26,12 +27,18 @@
         class=".views.DownloadArticlePDFView"
         permission="zope2.ViewManagementScreens" />
 
-    <!-- Form for gopress import -->
+    <browser:view
+        for="*"
+        name="download-article-image"
+        class=".views.DownloadArticleImageView"
+        permission="zope2.ViewManagementScreens" />
+
+    <!-- Form for belgapress import -->
     <browser:page
         for="*"
         layer="cedes.core.interfaces.ICedesCoreLayer"
-        name="gopress_import"
-        class=".forms.GopressImportFormWrapper"
+        name="belgapress_import"
+        class=".forms.BelgaPressImportFormWrapper"
         permission="zope2.ViewManagementScreens" />
 
 </configure>

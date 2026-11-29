@@ -114,10 +114,11 @@
   </object>
  </object>
  <object name="object_buttons" meta_type="CMF Action Category">
+  <!-- same id as in Products.cedes where it was first used for Gopress -->
   <object name="importgopress" meta_type="CMF Action" i18n:domain="plone">
-   <property name="title" i18n:translate="">Importer depuis Gopress</property>
+   <property name="title" i18n:translate="">Importer depuis belga.press</property>
    <property name="description" i18n:translate=""></property>
-   <property name="url_expr">string:$object_url/gopress_import</property>
+   <property name="url_expr">string:$object_url/belgapress_import</property>
    <property name="icon_expr"></property>
    <property name="available_expr">python: context.portal_type != 'Plone Site' and context.isPrincipiaFolderish</property>
    <property name="permissions">

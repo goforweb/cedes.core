@@ -13,13 +13,13 @@
 
     <!--include package="ftw.referencewidget" /-->
     <!-- include package="collective.z3cform.datagridfield" /-->
-    <include package="iw.debug" />
+    <include zcml:condition="installed iw.debug" package="iw.debug" />
     <include package="z3c.form" file="meta.zcml" />
 
     <include package=".browser" />
     <include package=".content" />
     <include package=".filters" />
-    <include package=".gopress" />
+    <include package=".belgapress" />
     <include zcml:condition="installed plone.app.transmogrifier" package=".pipelines" />
 
     <include file="events.zcml" />

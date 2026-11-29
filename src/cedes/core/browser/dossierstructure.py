@@ -95,7 +95,7 @@ def get_dossier_structure(context):
 
 def get_html_toc(context, data=None, prefix=''):
     """ """
-    portal_url = api.portal.get().absolute_url()
+    icons = api.portal.get().restrictedTraverse('@@iconresolver')
     member = api.user.get_current()
     is_manager = member.is_manager()
     res = data or OrderedDict()
@@ -131,8 +131,7 @@ def get_html_toc(context, data=None, prefix=''):
                 item_url = item.getRemoteUrl()
             content = opening_div + '<a ' + 'class="{0}"'.format(css_class_item_state) + \
                 ' href="' + item_url + '">' + title + '</a>' + \
-                '&nbsp;<img src={0}/++plone++cedes.core/icon-external-link.png />'.format(
-                    portal_url) + '</div>'
+                '&nbsp;' + icons.tag('box-arrow-up-right', tag_alt='Lien externe') + '</div>'
         else:
             content = opening_div + title + '</div>'
         res[item_uid]['content'] = content

@@ -1,7 +1,7 @@
 <?xml version="1.0"?>
 <object name="ArticleGratuit" meta_type="Dexterity FTI" i18n:domain="cedes.core"
    xmlns:i18n="http://xml.zope.org/namespaces/i18n">
- <property name="title" i18n:translate="">ArticleGratuit</property>
+ <property name="title" i18n:translate="">Article gratuit</property>
  <property name="description" i18n:translate=""></property>
  <property name="icon_expr">string:${portal_url}/++plone++cedes.core/articlegratuit.gif</property>
  <property name="factory">ArticleGratuit</property>

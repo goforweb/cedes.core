@@ -23,4 +23,49 @@
       profile="cedes.core:default"
       />
 
+  <genericsetup:upgradeStep
+      title="Upgrade cedes.core to 3"
+      description="Configure faceted navigation of every existing Theme."
+      source="2"
+      destination="3"
+      handler=".upgrades.upgrade_to_3"
+      profile="cedes.core:default"
+      />
+
+  <genericsetup:upgradeStep
+      title="Upgrade cedes.core to 4"
+      description="Replace the Gopress import action by the belga.press import."
+      source="3"
+      destination="4"
+      handler=".upgrades.upgrade_to_4"
+      profile="cedes.core:default"
+      />
+
+  <genericsetup:upgradeStep
+      title="Upgrade cedes.core to 5"
+      description="Remove Plone 5 eea.facetednavigation bundles (define is not defined)."
+      source="4"
+      destination="5"
+      handler=".upgrades.upgrade_to_5"
+      profile="cedes.core:default"
+      />
+
+  <genericsetup:upgradeStep
+      title="Upgrade cedes.core to 6"
+      description="French type titles, resource type faceted filter is a multiselect."
+      source="5"
+      destination="6"
+      handler=".upgrades.upgrade_to_6"
+      profile="cedes.core:default"
+      />
+
+  <genericsetup:upgradeStep
+      title="Upgrade cedes.core to 7"
+      description="J'aime faceted filter is a checkbox labelled J'aime without title."
+      source="6"
+      destination="7"
+      handler=".upgrades.upgrade_to_7"
+      profile="cedes.core:default"
+      />
+
 </configure>

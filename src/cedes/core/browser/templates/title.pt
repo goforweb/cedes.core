@@ -1,10 +1,8 @@
-<tal:cedes_type_image
-  define="image_name python: 'big-' + context.portal_type.lower() + '.gif'">
+<h1 tal:define="image_name python: 'big-' + context.portal_type.lower() + '.gif'"
+    tal:attributes="class python: context.query_state() == 'private' and 'state-private' or ''">
   <img class="image-left"
        tal:attributes="src string:${view/portal_url}/++plone++cedes.core/${image_name};
                        title python: context.getTypeInfo().title" />
-</tal:cedes_type_image>
-<h1 tal:attributes="class python: context.query_state() == 'private' and 'state-private' or ''">
   <tal:block content="python: context.Title()">
     Title or id
   </tal:block>

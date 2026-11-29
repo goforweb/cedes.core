@@ -19,8 +19,8 @@ from zope.contentprovider.provider import ContentProviderBase
 from zope.interface import implementer
 
 
-def compute_gopress_article_id(article_ids):
-    """ """
+def compute_imported_article_id(article_ids):
+    """Selected values are like 'folderid-articleid'."""
     res = ''
     if len(article_ids) == 1:
         res = article_ids[0].split('-')[1]
@@ -31,19 +31,19 @@ def compute_gopress_article_id(article_ids):
     return res
 
 
-class IGopressImport(interface.Interface):
+class IBelgaPressImport(interface.Interface):
     """ """
 
 
-class GopressProvider(ContentProviderBase):
+class BelgaPressProvider(ContentProviderBase):
     """
       This ContentProvider will display the entire form.
     """
     template = \
-        ViewPageTemplateFile('templates/gopress.pt')
+        ViewPageTemplateFile('templates/belgapress.pt')
 
     def __init__(self, context, request, view):
-        super(GopressProvider, self).__init__(context, request, view)
+        super(BelgaPressProvider, self).__init__(context, request, view)
         self.__parent__ = view
         self.portal_url = api.portal.get().absolute_url()
 
@@ -52,19 +52,19 @@ class GopressProvider(ContentProviderBase):
 
 
 @implementer(IFieldsAndContentProvidersForm)
-class GopressImportForm(form.Form):
+class BelgaPressImportForm(form.Form):
     """
-      This form will manage the gopress import
+      This form will manage the belgapress import
     """
 
-    fields = field.Fields(IGopressImport)
+    fields = field.Fields(IBelgaPressImport)
     ignoreContext = True  # don't use context to get widget data
 
     contentProviders = ContentProviders()
-    contentProviders['gopress'] = GopressProvider
-    # put the 'gopress' in first position
-    contentProviders['gopress'].position = 0
-    label = "Importer un article depuis Gopress"
+    contentProviders['belgapress'] = BelgaPressProvider
+    # put the 'belgapress' in first position
+    contentProviders['belgapress'].position = 0
+    label = "Importer un article depuis belga.press"
     description = ''
     _redirect_to = ''
 
@@ -75,7 +75,7 @@ class GopressImportForm(form.Form):
         self.portal_url = self.portal.absolute_url()
 
     def _check_auth(self):
-        """Raise Unauthorized if current user can not use gopress."""
+        """Raise Unauthorized if current user can not use belgapress."""
         member = api.user.get_current()
         if not member.is_manager():
             raise Unauthorized
@@ -83,11 +83,11 @@ class GopressImportForm(form.Form):
     def update(self):
         """ """
         self._check_auth()
-        super(GopressImportForm, self).update()
+        super(BelgaPressImportForm, self).update()
         # after calling parent's update, self.actions are available
-        # hide buttons 'synchronize' and 'cancel', it is managed manually
+        # hide buttons 'synchronize' and 'force_synchronize', it is managed manually
         self.actions.get('synchronize').addClass('hidden')
-        self.actions.get('cancel').addClass('hidden')
+        self.actions.get('force_synchronize').addClass('hidden')
         # make import buttons primary
         self.actions.get('import').addClass('btn-primary')
         self.actions.get('group_html_import').addClass('btn-primary')
@@ -102,21 +102,29 @@ class GopressImportForm(form.Form):
         if self._redirect_to:
             self.request.response.redirect(self._redirect_to)
             return ""
-        return super(GopressImportForm, self).render()
+        return super(BelgaPressImportForm, self).render()
 
-    @button.buttonAndHandler('Synchroniser la liste avec Gopress', name='synchronize')
-    def handle_synch_gopress(self, action):
+    @button.buttonAndHandler('Synchroniser les nouveaux articles avec belga.press', name='synchronize')
+    def handle_synch_belgapress(self, action):
         data, errors = self.extractData()
         if errors:
             self.status = self.formErrorsMessage
             return
-        self._do_synch_gopress()
+        self._do_synch_belgapress()
 
-    def _do_synch_gopress(self):
+    @button.buttonAndHandler('Tout re-synchroniser avec belga.press', name='force_synchronize')
+    def handle_force_synch_belgapress(self, action):
+        data, errors = self.extractData()
+        if errors:
+            self.status = self.formErrorsMessage
+            return
+        self._do_synch_belgapress(force=1)
+
+    def _do_synch_belgapress(self, force=0):
         """ """
         self._check_auth()
         # synchronize
-        sync_status = self.context.restrictedTraverse('@@gopress').synchronize()
+        sync_status = self.context.restrictedTraverse('@@belgapress').synchronize(force=force)
         api.portal.show_message(
             "Synchronisation effectuée: tot art=%d, nouveau=%d, erreurs=%d." % (
                 sync_status['art_count'],
@@ -130,14 +138,10 @@ class GopressImportForm(form.Form):
                 request=self.request)
         if sync_status['errors']:
             api.portal.show_message(
-                u'Erreurs Gopress pour: %s' % (' | '.join(sync_status['errors'])),
+                u'Erreurs belgapress pour: %s' % (' | '.join(sync_status['errors'])),
                 type='error',
                 request=self.request)
         self._redirect_to = self.request['URL']
-
-    @button.buttonAndHandler("Annuler", name='cancel')
-    def handle_cancel(self, action):
-        self._redirect_to = self.context.absolute_url()
 
     @button.buttonAndHandler('Importer', name='import')
     def handle_import(self, action):
@@ -161,7 +165,7 @@ class GopressImportForm(form.Form):
                 request=self.request)
             return None, None
 
-        article_id = compute_gopress_article_id(article_selection)
+        article_id = compute_imported_article_id(article_selection)
         if hasattr(self.context, article_id):
             api.portal.show_message(
                 'Cet article a déjà été importé dans le répertoire courant. '
@@ -202,7 +206,7 @@ class GopressImportForm(form.Form):
                 request=self.request)
             return None, None
 
-        article_id = compute_gopress_article_id(article_selection)
+        article_id = compute_imported_article_id(article_selection)
         if hasattr(self.context, article_id):
             api.portal.show_message(
                 'Cet article a déjà été importé dans le répertoire courant. '
@@ -263,4 +267,4 @@ class GopressImportForm(form.Form):
             self._do_group_html_import(article_selection, article_id)
 
 
-GopressImportFormWrapper = wrap_form(GopressImportForm)
+BelgaPressImportFormWrapper = wrap_form(BelgaPressImportForm)

@@ -7,6 +7,7 @@
 
 from cedes.core.config import CEDES_RESOURCE_TYPES
 from cedes.core.config import COUNTRIES
+from plone import api
 from plone.app.vocabularies.principals import GroupsFactory
 from plone.app.vocabularies.principals import PrincipalsFactory
 from plone.app.vocabularies.principals import UsersFactory
@@ -34,6 +35,19 @@ class SearchableTypesVocabulary(object):
 
 
 SearchableTypesVocabularyFactory = SearchableTypesVocabulary()
+
+
+@implementer(IVocabularyFactory)
+class CurrentUserLikesVocabulary(object):
+    """Current user labelled "J'aime" for the faceted filter on resources the user likes
+       (user_ratings index), eea.faceted.vocabularies.CurrentUser displays the user id."""
+
+    def __call__(self, context):
+        user_id = api.user.get_current().getId()
+        return SimpleVocabulary([SimpleTerm(user_id, user_id, "J'aime")])
+
+
+CurrentUserLikesVocabularyFactory = CurrentUserLikesVocabulary()
 
 
 @implementer(IVocabularyFactory)

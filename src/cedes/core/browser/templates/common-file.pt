@@ -1,10 +1,11 @@
 <fieldset class="file" tal:define="has_file python: context.file and context.file.getSize()">
   <legend>Télécharger le document</legend>
   <div class="d-flex" tal:condition="has_file">
-    <a class="download-file glyphicon glyphicon-cloud-download"
+    <a class="download-file"
        target="_blank"
        tal:attributes="href string:${here/absolute_url}/@@download;
-                       title here/pretty_title_or_id;">
+                       title here/pretty_title_or_id;"
+       tal:content="structure python:context.restrictedTraverse('@@iconresolver').tag('cloud-download')">
     </a>
     <div class="px-2 text-muted" tal:content="python: view._render_file_infos()" />
   </div>

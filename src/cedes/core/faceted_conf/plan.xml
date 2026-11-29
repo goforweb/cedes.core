@@ -42,11 +42,12 @@
    <property name="count">False</property>
   </criterion>
   <criterion name="c1">
-   <property name="widget">checkbox</property>
-   <property name="title">Type de resource</property>
+   <property name="widget">multiselect</property>
+   <property name="title">Type de ressource</property>
    <property name="index">portal_type</property>
    <property name="operator">or</property>
    <property name="operator_visible">False</property>
+   <property name="multiple">True</property>
    <property
       name="vocabulary">cedes.core.vocabularies.searchabletypesvocabulary</property>
    <property name="catalog"></property>
@@ -56,7 +57,6 @@
    <property name="count">True</property>
    <property name="sortcountable">False</property>
    <property name="hidezerocount">False</property>
-   <property name="maxitems">10</property>
    <property name="sortreversed">False</property>
   </criterion>
   <criterion name="c2">
@@ -75,7 +75,8 @@
    <property name="index">user_ratings</property>
    <property name="operator">or</property>
    <property name="operator_visible">False</property>
-   <property name="vocabulary">eea.faceted.vocabularies.CurrentUser</property>
+   <property name="vocabulary">cedes.core.vocabularies.currentuserlikesvocabulary</property>
+   <property name="custom_css">hide-title</property>
    <property name="position">center</property>
    <property name="section">default</property>
    <property name="hidden">False</property>

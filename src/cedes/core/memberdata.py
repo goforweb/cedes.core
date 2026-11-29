@@ -276,7 +276,15 @@ class ICeDESUserDataSchema(Interface):
 
 
 pau_schema.IUserDataSchema = ICeDESUserDataSchema
-logger.info("Monkey patching plone.app.users.schema (IUserDataSchema)")
+# imported after the patch above, modules imported before it (depends on zcml loading
+# order, always the case in tests) keep the original IUserDataSchema, patch them too
+from plone.app.users.browser import schemaeditor as pau_schemaeditor  # noqa: E402
+from plone.app.users.browser import userdatapanel as pau_userdatapanel  # noqa: E402
+
+
+pau_schemaeditor.IUserDataSchema = ICeDESUserDataSchema
+pau_userdatapanel.IUserDataSchema = ICeDESUserDataSchema
+logger.info("Monkey patching plone.app.users schema, schemaeditor and userdatapanel (IUserDataSchema)")
 
 
 class CedesMemberData(MemberData):

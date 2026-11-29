@@ -9,19 +9,23 @@
 </div>
 
 <p>
-  Vous pouvez parcourir ici les articles de Gopress déjà téléchargés sur le serveur.
+  Vous pouvez parcourir ici les articles de belga.press déjà téléchargés sur le serveur.
   Sélectionnez un article ci-dessous et cliquez sur "Importer" pour rajouter cet article au répertoire courant.
 </p>
 
 <div class="formControls">
-    <button type="submit" id="form-buttons-synchronize" name="form.buttons.synchronize" class="btn submit-widget button-field btn-primary" value="Synchroniser la liste avec Gopress">Synchroniser la liste avec Gopress</button>
-    <button type="submit" id="form-buttons-cancel" name="form.buttons.cancel" class="btn btn-secondary submit-widget button-field" value="Annuler">Annuler</button>
+    <button type="submit" id="form-buttons-synchronize" name="form.buttons.synchronize" class="btn submit-widget button-field btn-primary"
+            value="Synchroniser les nouveaux articles avec belga.press"
+            onclick="javascript:document.getElementById('patience').style.display='block';">Synchroniser les nouveaux articles avec belga.press</button>
+    <button type="submit" id="form-buttons-force_synchronize" name="form.buttons.force_synchronize" class="btn btn-secondary submit-widget button-field"
+            value="Tout re-synchroniser avec belga.press"
+            onclick="javascript:document.getElementById('patience').style.display='block';">Tout re-synchroniser avec belga.press</button>
 </div>
 
 <tal:items define="folders context/@@xml-to-plone/getFoldersInformation">
 
     <fieldset>
-        <legend>Répertoires Gopress disponibles</legend>
+        <legend>Répertoires belga.press disponibles</legend>
 
         <table class="table table-striped">
           <thead>
@@ -52,10 +56,10 @@
                     <th></th>
                     <th></th>
                     <th>Titre de l'article</th>
-                    <th style="width: 50px">PDF</th>
+                    <th>PDF</th>
+                    <th>Preview</th>
                     <th>Date</th>
                     <th>Journal</th>
-                    <th>Prix</th>
                   </tr>
             </thead>
             <tbody tal:define="articles python:context.restrictedTraverse('@@xml-to-plone').getArticlesInformation(folder['folder_id'])">
@@ -90,22 +94,19 @@
                      target="_blank">
                     <img tal:attributes="src string:${view/portal_url}/++plone++cedes.core/pdf_icon.png" src="pdf_icon.png" title="Télécharger le PDF tel qu'il sera importé avec l'article"/>
                   </a>
-                  <a style="display: inline"
-                     tal:condition="python:article.get('article_pdf')=='oui'"
-                     tal:attributes="href python:'%s/@@download-article-pdf?folderId=%s&articleId=%s&large=True'%(context.absolute_url(),folder['folder_id'],article['article_id'])"
-                     target="_blank">
-                    <img tal:attributes="src string:${view/portal_url}/++plone++cedes.core/pdf_icon_large.png" src="pdf_icon_large.png" title="Télécharger le PDF haute définition"/>
-                  </a>
-                    <span tal:condition="python:article.get('article_pdf')=='non'">non</span>
-                    <span tal:condition="python:article.get('article_pdf_error')">
-                      <a tal:attributes="onclick string:javascript:document.getElementById('error-${folder/folder_id}-${article/article_id}').style.display='block';;return false;;">
-                      <span style="color:red">error</span></a>
-                      <span tal:attributes="id string:error-${folder/folder_id}-${article/article_id}" tal:content="article/article_pdf_error" style="display:none"/>
-                    </span>
+                  <span tal:condition="python:article.get('article_pdf')=='non'">non</span>
+                  <span tal:condition="python:article.get('article_pdf_error')">
+                    <a tal:attributes="onclick string:javascript:document.getElementById('error-${folder/folder_id}-${article/article_id}').style.display='block';;return false;;">
+                    <span style="color:red">error</span></a>
+                    <span tal:attributes="id string:error-${folder/folder_id}-${article/article_id}" tal:content="article/article_pdf_error" style="display:none"/>
+                  </span>
                </td>
-               <td tal:content="article/article_date"></td>
+               <td>
+                  <img tal:condition="python:article.get('article_pdf')=='oui'"
+                       tal:attributes="src python:'%s/@@download-article-image?folderId=%s&articleId=%s'%(context.absolute_url(),folder['folder_id'],article['article_id'])" />
+               </td>
+               <td tal:content="python: (article['article_date'] or '')[0:10]"></td>
                <td tal:content="article/article_publication"></td>
-               <td tal:content="article/article_price"></td>
              </tr>
             </tbody>
           </table>

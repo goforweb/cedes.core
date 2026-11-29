@@ -1,7 +1,7 @@
 <?xml version="1.0"?>
 <object name="PlanClassement" meta_type="Dexterity FTI" i18n:domain="cedes.core"
    xmlns:i18n="http://xml.zope.org/namespaces/i18n">
- <property name="title" i18n:translate="">PlanClassement</property>
+ <property name="title" i18n:translate="">Plan de classement</property>
  <property name="description" i18n:translate=""></property>
  <property name="icon_expr">string:${portal_url}/theme.png</property>
  <property name="factory">PlanClassement</property>

@@ -1,0 +1,138 @@
+# -*- coding: utf-8 -*-
+
+from cedes.core.interfaces import IThemeFacetedNavigable
+from cedes.core.testing import CEDES_CORE_INTEGRATION_TESTING
+from cedes.core.upgrades import upgrade_to_2
+from cedes.core.upgrades import upgrade_to_3
+from cedes.core.upgrades import upgrade_to_5
+from cedes.core.upgrades import upgrade_to_6
+from cedes.core.upgrades import upgrade_to_7
+from eea.facetednavigation.criteria.interfaces import ICriteria
+from eea.facetednavigation.interfaces import IFacetedNavigable
+from eea.facetednavigation.layout.interfaces import IFacetedLayout
+from plone import api
+from plone.app.testing import setRoles
+from plone.app.testing import TEST_USER_ID
+from plone.base.interfaces.resources import IBundleRegistry
+from plone.registry.interfaces import IRegistry
+from zope.component import getUtility
+from zope.interface import directlyProvides
+
+import unittest
+
+
+class TestUpgrades(unittest.TestCase):
+
+    layer = CEDES_CORE_INTEGRATION_TESTING
+
+    def setUp(self):
+        self.portal = self.layer['portal']
+        setRoles(self.portal, TEST_USER_ID, ['Manager'])
+
+    def test_upgrade_to_2(self):
+        api.user.create(email='imported@example.com', username='imported',
+                        properties={'member_type': 'CeDES 100%'})
+        api.user.create(email='registered@example.com', username='registered',
+                        properties={'member_type': 'CeDES 100%'})
+        api.group.create(groupname='group', title='Group')
+        storage = self.portal.acl_users.mutable_properties._storage
+        # imported members were stored before some memberdata properties existed
+        imported_properties = storage['imported']
+        del imported_properties['member_type']
+        del imported_properties['newsletter']
+        storage['imported'] = imported_properties
+
+        upgrade_to_2(self.portal.portal_setup)
+        # missing properties get their default value
+        self.assertEqual(storage['imported']['member_type'], '')
+        self.assertTrue(storage['imported']['newsletter'])
+        self.assertEqual(storage['imported']['email'], 'imported@example.com')
+        # stored values are kept
+        self.assertEqual(storage['registered']['member_type'], 'CeDES 100%')
+        # groups do not get member properties
+        self.assertNotIn('member_type', storage['group'])
+
+    def test_upgrade_to_3(self):
+        plan = self.portal['plan']
+        plan_criteria = ICriteria(plan).keys()
+        theme = api.content.create(container=plan, type='Theme', id='theme', title='Theme')
+        # imported Themes lost their marker interfaces and display layout
+        directlyProvides(theme)
+        theme.manage_delProperties(['layout'])
+        self.assertFalse(IFacetedNavigable.providedBy(theme))
+        self.assertNotEqual(theme.getLayout(), 'facetednavigation_view')
+
+        upgrade_to_3(self.portal.portal_setup)
+        self.assertTrue(IFacetedNavigable.providedBy(theme))
+        self.assertTrue(IThemeFacetedNavigable.providedBy(theme))
+        self.assertEqual(theme.getLayout(), 'facetednavigation_view')
+        self.assertEqual(IFacetedLayout(theme).layout, 'faceted-theme-view')
+        self.assertEqual(ICriteria(theme).keys(), plan_criteria)
+        # criteria of the PlanClassement are kept
+        self.assertEqual(ICriteria(plan).keys(), plan_criteria)
+
+    def test_upgrade_to_5(self):
+        registry = getUtility(IRegistry)
+        # bundles of eea.facetednavigation on Plone 5
+        for name in ('faceted-jquery', 'faceted-view', 'faceted-edit'):
+            registry.registerInterface(IBundleRegistry, prefix='plone.bundles/{0}'.format(name))
+            registry['plone.bundles/{0}.jscompilation'.format(name)] = '++plone++static/{0}.min.js'.format(name)
+
+        upgrade_to_5(self.portal.portal_setup)
+        for name in ('faceted-jquery', 'faceted-view', 'faceted-edit'):
+            self.assertIsNone(registry.get('plone.bundles/{0}.jscompilation'.format(name)))
+            self.assertFalse(list(registry.records.keys(
+                min='plone.bundles/{0}.'.format(name), max='plone.bundles/{0}.\xff'.format(name))))
+        # bundles of eea.facetednavigation 17 are kept
+        self.assertEqual(registry['plone.bundles/faceted.jquery.jscompilation'],
+                         '++plone++facetednavigation/faceted-jquery.min.js')
+
+    def test_upgrade_to_6(self):
+        plan = self.portal['plan']
+        theme = api.content.create(container=plan, type='Theme', id='theme', title='Theme')
+        # sites installed before had type ids as titles and a checkbox filter
+        portal_types = self.portal.portal_types
+        portal_types['ArticlePayant'].title = 'ArticlePayant'
+        portal_types['Video'].title = 'Video'
+        criterion = ICriteria(plan).get('c1')
+        criterion.update(widget='checkbox', title='Type de resource')
+        del criterion.multiple
+
+        upgrade_to_6(self.portal.portal_setup)
+        self.assertEqual(portal_types['ArticlePayant'].title, 'Article payant')
+        self.assertEqual(portal_types['Video'].title, 'Vidéo')
+        criterion = ICriteria(plan).get('c1')
+        self.assertEqual(criterion.get('widget'), 'multiselect')
+        self.assertEqual(criterion.get('title'), 'Type de ressource')
+        self.assertTrue(criterion.get('multiple'))
+        # the Theme displays a multiple select with french labels
+        html = theme.restrictedTraverse('facetednavigation_view')()
+        self.assertRegex(html, r'id="c1_widget"[^>]*>')
+        c1_widget = html[html.index('id="c1_widget"'):]
+        c1_widget = c1_widget[:c1_widget.index('</select>')]
+        self.assertIn('Type de ressource', c1_widget)
+        self.assertRegex(c1_widget, r'<select class="faceted_multiselect form-select"[^>]*multiple')
+        self.assertIn('Article payant', c1_widget)
+        self.assertIn('Vidéo', c1_widget)
+
+    def test_upgrade_to_7(self):
+        plan = self.portal['plan']
+        theme = api.content.create(container=plan, type='Theme', id='theme', title='Theme')
+        # sites installed before displayed the user id with the "J'aime" title
+        criterion = ICriteria(plan).get('c11')
+        criterion.update(vocabulary='eea.faceted.vocabularies.CurrentUser')
+        del criterion.custom_css
+
+        upgrade_to_7(self.portal.portal_setup)
+        criterion = ICriteria(plan).get('c11')
+        self.assertEqual(criterion.get('vocabulary'), 'cedes.core.vocabularies.currentuserlikesvocabulary')
+        self.assertEqual(criterion.get('custom_css'), 'hide-title')
+        # the Theme displays a "J'aime" checkbox, the title is hidden with CSS
+        html = theme.restrictedTraverse('facetednavigation_view')()
+        c11_widget = html[html.index('id="c11_widget"'):]
+        c11_widget = c11_widget[:c11_widget.index('</fieldset>')]
+        self.assertRegex(html, r'<div[^>]*class="[^"]*hide-title[^"]*"[^>]*id="c11_widget"'
+                               r'|<div[^>]*id="c11_widget"[^>]*class="[^"]*hide-title')
+        self.assertRegex(c11_widget, r'<label[^>]*>\s*J\'aime\s*</label>')
+        # the user id is the value, it is not displayed
+        self.assertNotRegex(c11_widget, r'>\s*test_user_1_\s*<')

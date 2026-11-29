@@ -1,0 +1,84 @@
+# -*- coding: utf-8 -*-
+
+from cedes.core.testing import CEDES_CORE_INTEGRATION_TESTING
+from plone import api
+from plone.app.testing import setRoles
+from plone.app.testing import TEST_USER_ID
+from zope.annotation import IAnnotations
+from zope.component import getMultiAdapter
+
+import unittest
+
+
+class TestCeDESMemberSearchForm(unittest.TestCase):
+
+    layer = CEDES_CORE_INTEGRATION_TESTING
+
+    def setUp(self):
+        self.portal = self.layer['portal']
+        self.request = self.layer['request']
+        setRoles(self.portal, TEST_USER_ID, ['Manager'])
+        for username in ('free', 'free2', 'free3'):
+            api.user.create(email='{0}@example.com'.format(username), username=username,
+                            properties={'member_type': 'CeDES Free'})
+        api.user.create(email='full@example.com', username='full',
+                        properties={'member_type': 'CeDES 100%'})
+        api.user.create(email='imported@example.com', username='imported',
+                        properties={'fullname': 'Imported member'})
+        # imported members were stored before some memberdata properties existed
+        storage = self.portal.acl_users.mutable_properties._storage
+        imported_properties = storage['imported']
+        del imported_properties['member_type']
+        storage['imported'] = imported_properties
+
+    def _search(self, b_start=None, **criteria):
+        """Submit the search form like the browser does, member_type is a select."""
+        # results are memoized on the request
+        IAnnotations(self.request).pop('plone.memoize', None)
+        self.request.form.clear()
+        self.request.form.update(
+            {'form.widgets.{0}'.format(name): value for name, value in criteria.items()})
+        self.request.form['form.buttons.search'] = 'Rechercher'
+        if b_start is not None:
+            self.request.form['b_start'] = b_start
+        form = getMultiAdapter((self.portal, self.request), name='member-search')
+        form.update()
+        return form
+
+    def test_results(self):
+        # search on member_type
+        form = self._search(member_type=['CeDES 100%'])
+        self.assertEqual([result['login'] for result in form.results], ['full'])
+        # results are completed with stored properties and account infos, only searched once
+        form = self._search(member_type=['CeDES Free'])
+        results = form.results
+        self.assertIs(form.results, results)
+        self.assertEqual(sorted(result['login'] for result in results), ['free', 'free2', 'free3'])
+        self.assertEqual(results[0]['member_type'], 'CeDES Free')
+        self.assertEqual(results[0]['account_balance'], 0)
+        self.assertIn('expiration_date', results[0])
+        # missing properties of imported members get their default value,
+        # a member searched by login is found by source_users, not by mutable_properties
+        form = self._search(login='imported', member_type=['CeDES Free'])
+        self.assertEqual(len(form.results), 1)
+        self.assertEqual(form.results[0]['fullname'], 'Imported member')
+        self.assertEqual(form.results[0]['member_type'], '')
+        # only shown results are completed, b_start is a string in the request,
+        # the last page may show one more result (orphan)
+        form = self._search(b_start='1', member_type=['CeDES Free'])
+        form.b_size = 1
+        completed = [result for result in form.results if 'expiration_date' in result]
+        self.assertEqual(len(completed), 2)
+        self.assertNotIn('expiration_date', form.results[0])
+
+    def test_handleApply(self):
+        form = self._search(member_type=['CeDES 100%'])
+        self.assertTrue(form.submitted)
+        html = form.render()
+        # member type is displayed without "CeDES"
+        self.assertRegex(html, r'>full</span></a>\s*</td>\s*<td> 100%</td>')
+        # an imported member without stored member_type is displayed with an empty type
+        form = self._search(login='imported', member_type=['CeDES Free'])
+        self.assertTrue(form.submitted)
+        html = form.render()
+        self.assertRegex(html, r'>imported</span></a>\s*</td>\s*<td></td>')

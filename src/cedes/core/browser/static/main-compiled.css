@@ -73,7 +73,7 @@ div.portletNavigationTree [class*="contenttype-"] {
     background: no-repeat transparent url("++plone++cedes.core/video.gif");
 }
 
-span.glyphicon-triangle-right {
+.theme-son-icon {
     font-size: 80%;
 }
 .state-private,
@@ -97,6 +97,66 @@ div.faceted_loading {
     margin: 0;
     margin-bottom: 0.5em;
 }
+/* faceted filters next to each other when there is enough space, one under each other otherwise */
+#faceted-form .faceted-widgets {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 0.5em;
+}
+#faceted-form .faceted-widgets > .faceted-widget {
+    /* filters share the line, they go to next line when narrower than 10em */
+    flex: 1 1 0;
+    min-width: 10em;
+    /* filters of a same line have the same height */
+    display: flex;
+    flex-direction: column;
+}
+/* checkboxes (like "J'aime") only take the place they need */
+#faceted-form .faceted-widgets > .faceted-checkbox-widget,
+#faceted-form .faceted-widgets > .faceted-boolean-widget {
+    flex: 0 1 auto;
+    min-width: 0;
+}
+@media (max-width: 767.98px) {
+    /* one filter by line on small screens */
+    #faceted-form .faceted-widgets > .faceted-widget {
+        flex-basis: 100%;
+    }
+}
+/* criterion with custom_css "hide-title": title is only for screen readers */
+#faceted-form .faceted-widget.hide-title legend {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+/* without title, the content is vertically centered next to the other filters */
+#content #faceted-form .faceted-widget.hide-title > fieldset {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+#content #faceted-form .faceted-widgets > .faceted-widget > fieldset {
+    flex-grow: 1;
+}
+/* search button of the faceted text filter displays the bootstrap "search" icon instead of
+   "Rechercher" to leave more place to the field, the text stays for screen readers.
+   It is an input (used by eea JS), no ::before, so a white copy of the icon is the background */
+#faceted-form .faceted-text-search input[type="submit"] {
+    width: 2.75em;
+    color: transparent;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='%23fff'%3E%3Cpath d='M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: 1.1em;
+}
+/* "Plus de filtres" above the filters, floated it narrowed every faceted area and the results */
+#faceted-form .faceted-sections-buttons {
+    float: none;
+    text-align: right;
+}
 
 /* hide 'Personal preferences' (rich editor, language, timezont) in user panel to non admins */
 li a#contentview-user_data-personal-preferences {
@@ -115,10 +175,32 @@ a.link-parent {
     display: block;
     padding-bottom: 0.5em;
 }
-a.link-parent::before {
-    font-family: "fontello";
-    content: '\e84d';
+/* Plone bootstrap icons are SVG files, use them as a mask so they take the text color,
+   every selector here must define a mask-image, otherwise a square is displayed */
+a.link-parent::before,
+div#mainnavigation li.plan.nav-item > a::before,
+li#membertools-personaltools-contact a::before,
+li#membertools-personaltools-mon_compte a::before,
+li#membertools-personaltools-aide a::before,
+li#membertools-personaltools-logout a::before,
+#sitemap ul.navTreeLevel2 li a::before,
+button.slick-prev::before,
+button.slick-next::before {
+    content: '';
+    display: inline-block;
+    width: 1em;
+    height: 1em;
+    vertical-align: -0.125em;
     margin-right: 0.5em;
+    background-color: currentColor;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-size: contain;
+    mask-size: contain;
+}
+a.link-parent::before {
+    -webkit-mask-image: url("++plone++bootstrap-icons/arrow-left-circle.svg");
+    mask-image: url("++plone++bootstrap-icons/arrow-left-circle.svg");
 }
 a.download-file {
     font-size: 200%;
@@ -172,7 +254,7 @@ span.five::before {
     cursor: help;
 }
 
-.glyphicon.disabled {
+.plone-icon.disabled {
     color: lightgrey;
     cursor: help;
 }
@@ -276,34 +358,29 @@ li[id^='membertools-personaltools-'] {
     list-style: none;
 }
 li#membertools-personaltools-contact a::before {
-    font-family: "fontello";
-    content: '\e81c';
-    padding-right: 0.5em;
+    -webkit-mask-image: url("++plone++bootstrap-icons/envelope.svg");
+    mask-image: url("++plone++bootstrap-icons/envelope.svg");
 }
 li#membertools-personaltools-mon_compte a::before {
-    font-family: "fontello";
-    content: '\e800';
-    padding-right: 0.5em;
+    -webkit-mask-image: url("++plone++bootstrap-icons/person.svg");
+    mask-image: url("++plone++bootstrap-icons/person.svg");
 }
 li#membertools-personaltools-aide a::before {
-    font-family: "fontello";
-    content: '\e81b';
-    padding-right: 0.5em;
+    -webkit-mask-image: url("++plone++bootstrap-icons/question-circle.svg");
+    mask-image: url("++plone++bootstrap-icons/question-circle.svg");
 }
 li#membertools-personaltools-logout a::before {
-    font-family: "fontello";
-    content: '\e803';
-    padding-right: 0.5em;
+    -webkit-mask-image: url("++plone++bootstrap-icons/box-arrow-right.svg");
+    mask-image: url("++plone++bootstrap-icons/box-arrow-right.svg");
 }
 /* user actions when anonymous (contact) */
 li a[id^='personaltools-'] {
     padding-right: 1.5em;
 }
-/* plan tab, ad fontello icon-search */
+/* plan tab, search icon */
 div#mainnavigation li.plan.nav-item > a::before {
-    font-family: "fontello";
-    content: '\e81f';
-    padding-right: 0.5em;
+    -webkit-mask-image: url("++plone++bootstrap-icons/search.svg");
+    mask-image: url("++plone++bootstrap-icons/search.svg");
 }
 #content-header #portal-header {
     flex-direction: inherit;
@@ -380,14 +457,16 @@ button.slick-prev {
     margin-left: -50px;
 }
 button.slick-next::before {
-    font-family: 'Glyphicons Halflings';
-    content: '\e080';
-    color: #007bb1;
+    -webkit-mask-image: url("++plone++bootstrap-icons/chevron-right.svg");
+    mask-image: url("++plone++bootstrap-icons/chevron-right.svg");
+    background-color: #007bb1;
+    margin-right: 0;
 }
 button.slick-prev::before {
-    font-family: 'Glyphicons Halflings';
-    content: '\e079';
-    color: #007bb1;
+    -webkit-mask-image: url("++plone++bootstrap-icons/chevron-left.svg");
+    mask-image: url("++plone++bootstrap-icons/chevron-left.svg");
+    background-color: #007bb1;
+    margin-right: 0;
 }
 /* adds margin top for the navigation displayed at the bottom of the page */
 #clear-space-before-navigation {
@@ -445,9 +524,8 @@ button.slick-prev::before {
     list-style: none;
 }
 #sitemap ul.navTreeLevel2 li a::before {
-    font-family: "fontello";
-    content: '\e84c';
-    margin-right: 0.5em;
+    -webkit-mask-image: url("++plone++bootstrap-icons/arrow-right-circle.svg");
+    mask-image: url("++plone++bootstrap-icons/arrow-right-circle.svg");
 }
 
 #sitemap a {

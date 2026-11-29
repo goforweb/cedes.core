@@ -15,6 +15,7 @@ from cedes.core.upgrades import upgrade_to_12
 from cedes.core.upgrades import upgrade_to_13
 from cedes.core.upgrades import upgrade_to_14
 from cedes.core.upgrades import upgrade_to_15
+from cedes.core.upgrades import upgrade_to_16
 from cedes.core.utils import get_intid
 from eea.facetednavigation.criteria.interfaces import ICriteria
 from eea.facetednavigation.interfaces import IDisableSmartFacets
@@ -311,3 +312,15 @@ class TestUpgrades(unittest.TestCase):
         self.assertIsNotNone(queryUtility(IPortletType, name=portlet_type))
         self.assertIn('nouveautes', mapping)
         self.assertEqual(mapping['nouveautes'].title, 'Nouveautés')
+
+    def test_upgrade_to_16(self):
+        article = api.content.create(container=self.portal, type='ArticleGratuit', id='article', title='Article')
+        dossier = api.content.create(container=self.portal, type='DossierStructure', id='dossier', title='Dossier')
+        point = api.content.create(container=dossier, type='Point', id='point', title='Point')
+        point.cf_resources = [RelationValue(get_intid(article))]
+        # imported Points stored None for resources missing at import
+        point.__dict__['cf_resources'] = point.__dict__['cf_resources'] + [None]
+        point._p_changed = True
+
+        upgrade_to_16(self.portal.portal_setup)
+        self.assertEqual([rel.to_object for rel in point.get_cf_resources()], [article])

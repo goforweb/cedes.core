@@ -191,9 +191,7 @@ class Point(Folder, Base):
         """
           Returns the list of all resources referenced in this Point (uid list)
         """
-        res = []
-        if self.cf_resources:
-            res = res + [ress.to_object.UID() for ress in self.cf_resources]
+        res = [resource.UID() for resource in self.get_cf_resources(the_objects=True)]
         subitems = self.get_sub_points()
         for item in subitems:
             res = res + item.get_all_resource_uids()
@@ -204,8 +202,10 @@ class Point(Folder, Base):
         if not the_objects:
             # cf_resources may not exist when creating new element
             return self.__dict__.get('cf_resources', [])
-        else:
-            return [resource.to_object for resource in self.cf_resources]
+        # imported Points stored None for missing resources,
+        # relations to deleted resources are broken (to_object is None)
+        return [rel.to_object for rel in self.get_cf_resources()
+                if rel is not None and rel.to_object is not None]
 
     def set_cf_resources(self, values, **kwargs):
         """
@@ -215,8 +215,8 @@ class Point(Folder, Base):
             then we will add this keyword to every resources linked to a Point of a DS of this
             Folder and reindex the 'Subject' index for it.
         """
-        new = [rel.to_object for rel in values
-               if rel is not None]
+        values = [rel for rel in values if rel is not None]
+        new = [rel.to_object for rel in values]
         stored = self.get_cf_resources(True)
         added = [resource for resource in new if resource not in stored]
         removed = [resource for resource in stored if resource not in new]

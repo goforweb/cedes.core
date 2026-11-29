@@ -208,3 +208,18 @@ def upgrade_to_15(context):
     """portlet_recent view is the "Nouveautés" portlet (cedes.core.portlets.LatestResources),
        registered and assigned in the right column of the site, like in Products.cedes."""
     context.runImportStepFromProfile('profile-cedes.core:default', 'portlets', run_dependencies=False)
+
+
+def upgrade_to_16(context):
+    """Imported Points stored None in cf_resources for resources missing at import,
+       computing the price of a DossierStructure (@@ds_price), the Point view and
+       its edition failed: they are removed (Point.set_cf_resources ignores None)."""
+    catalog = api.portal.get_tool('portal_catalog')
+    cleaned = 0
+    for brain in catalog.unrestrictedSearchResults(portal_type='Point'):
+        point = brain._unrestrictedGetObject()
+        values = point.get_cf_resources()
+        if any(rel is None for rel in values):
+            point.cf_resources = values
+            cleaned += 1
+    logger.info('Removed None resources of %d Points.', cleaned)

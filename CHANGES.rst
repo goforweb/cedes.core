@@ -140,6 +140,12 @@ Changelog
   of modified elements. The `recently_modified` search of `common-result-listing`
   called `getLatestEntries` that no longer exists.
   [gbastien]
+- Fixed `AttributeError: 'NoneType' object has no attribute 'to_object'` computing the
+  price of a `DossierStructure` (`@@ds_price`): imported Points stored `None` in their
+  resources for resources missing at import. `Point.set_cf_resources` does not store
+  `None`, resources of a Point ignore `None` and relations to deleted resources.
+  Upgrade step to 16 removes them (the Point view and edition failed too).
+  [gbastien]
 - Display the faceted filters on the plan root (`PlanClassement`) so a search may be
   done from the plan: imported plan used smart facets that only display filters with
   paginated results. Upgrade step to 8 disables smart facets on `PlanClassement`.

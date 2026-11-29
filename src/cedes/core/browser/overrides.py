@@ -83,9 +83,10 @@ class CeDESUserDataPanel(UserDataPanel):
 
         # move ContentProviders at correct position
         # number of fields may vary depending on fact that user is Manager, ...
-        self.contentProviders['school_label'].position = self.fields.keys().index('school_name')
+        field_names = list(self.fields.keys())
+        self.contentProviders['school_label'].position = field_names.index('school_name')
         # + 1 is because we inserted the 'school_label' ContentProvider before
-        self.contentProviders['bill_label'].position = self.fields.keys().index('bill_tva') + 1
+        self.contentProviders['bill_label'].position = field_names.index('bill_tva') + 1
 
         super(CeDESUserDataPanel, self).updateWidgets()
         if self._hide_bill_fields():

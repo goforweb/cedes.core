@@ -45,7 +45,7 @@ The site id is `sitecedes`. The UI is in French: write new labels, messages and 
 - **Caching**: `cache.py` provides volatile cache keys; call `invalidate_cachekey_volatile_for(<name>)` when the cached data changes (e.g. `cedes.core.Theme` after a theme change). `monkey.py` adds RAM caching to Plone member and principal lookups.
 - **Overrides**: `overrides.zcml` replaces the member data adapter, navigation and recent portlets, and the users/groups/principals vocabularies.
 - **Migration**: `pipelines/` is the transmogrifier import from the former site, loaded only when `plone.app.transmogrifier` is installed (`transmo.cfg`). Its `README.rst` belongs to another project.
-- There are no upgrade steps: the `default` profile is at version `1`.
+- **Upgrade steps** are functions in `upgrades.py`, registered with `genericsetup:upgradeStep` in `profiles.zcml`; bump the version in `profiles/default/metadata.xml` with each one.
 
 ## Building & running
 

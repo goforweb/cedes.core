@@ -8,6 +8,7 @@ from plone.app.users.browser import membersearch
 from plone.app.users.browser.membersearch import IMemberSearchSchema
 from plone.app.users.browser.membersearch import MemberSearchForm
 from plone.autoform import directives
+from plone.memoize.view import memoize
 from plone.supermodel import model
 from Products.CMFPlone import PloneMessageFactory as _
 from Products.Five.browser.pagetemplatefile import ViewPageTemplateFile
@@ -190,55 +191,67 @@ class CeDESMemberSearchForm(MemberSearchForm):
 
     schema = ICeDESMemberSearchSchema
     template = ViewPageTemplateFile('templates/membersearch_form.pt')
+    b_size = 30
+
+    @property
+    @memoize
+    def results(self):
+        """Complete shown results with stored member properties and account infos.
+           Memoized because plone.app.users searches again each time results is accessed,
+           so completed results would be lost before the template uses them."""
+        results = super(CeDESMemberSearchForm, self).results
+        portal = api.portal.get()
+        mutable_properties = portal.acl_users.mutable_properties
+        properties_storage = mutable_properties._storage
+        default_properties = mutable_properties._getDefaultValues()
+        # only compute values for shown results, as the template Batch uses orphan=1,
+        # the last page may show one more result
+        b_start = int(self.request.form.get('b_start', 0))
+        for user_info in results[b_start:b_start + self.b_size + 1]:
+            if user_info['login'] in properties_storage:
+                user_info.update(properties_storage.get(user_info['login']))
+            # the storage only holds the memberdata properties that existed
+            # when the user properties were last written, use defaults for others
+            for prop_name, default_value in default_properties.items():
+                user_info.setdefault(prop_name, default_value)
+            # find max login time
+            user_info['login_time'] = max([
+                user_info['login_time'],
+                user_info['last_login_time'],
+                user_info['first_login_time']])
+            # expiration_date and last_payment_date are not stored
+            user_info['last_payment_date'] = \
+                CedesMemberData.get_last_payment_date(
+                    user_info['account_bills'])
+            user_info['expiration_date'] = \
+                CedesMemberData.get_expiration_date(user_info['last_payment_date'])
+            user_info['credit_expiration_warning'] = False
+            user_info['credit_expired_warning'] = False
+            if user_info['expiration_date']:
+                if user_info['expiration_date'] > self.now and \
+                   user_info['expiration_date'] - self.now < 30:
+                    user_info['credit_expiration_warning'] = True
+                if user_info['expiration_date'] <= self.now:
+                    user_info['credit_expired_warning'] = True
+            # bill waiting payment date
+            user_info['payment_expiration_date'] = None
+            bill_waiting_payment = CedesMemberData._bill_waiting_payment(user_info['account_bills'])
+            user_info['payment_expiration_warning'] = False
+            user_info['payment_expired_warning'] = False
+            if bill_waiting_payment:
+                user_info['payment_expiration_date'] = bill_waiting_payment['date'] + 30
+                if user_info['payment_expiration_date'] > self.now and \
+                   user_info['payment_expiration_date'] - self.now < 10:
+                    user_info['payment_expiration_warning'] = True
+                if user_info['payment_expiration_date'] <= self.now:
+                    user_info['payment_expired_warning'] = True
+        return results
 
     @button.buttonAndHandler(_(u'title_search', default=u'Search'),
                              name='search')
     def handleApply(self, action):
-        """ """
+        """Set values used to complete and display results."""
         super(CeDESMemberSearchForm, self).handleApply(self, action)
-        self.b_size = 30
-        import ipdb; ipdb.set_trace()
-        if self.results:
-            self.now = DateTime()
-            ploneview = getMultiAdapter((self.context, self.request), name='plone')
-            self.toLocalizedTime = ploneview.toLocalizedTime
-            # complete results data
-            portal = api.portal.get()
-            properties_storage = portal.acl_users.mutable_properties._storage
-            # only compute values for shown results
-            b_start = self.request.form.get('b_start', 0)
-            for user_info in self.results[b_start:b_start + self.b_size]:
-                if user_info['login'] in properties_storage:
-                    user_info.update(properties_storage.get(user_info['login']))
-                # find max login time
-                user_info['login_time'] = max([
-                    user_info['login_time'],
-                    user_info['last_login_time'],
-                    user_info['first_login_time']])
-                # expiration_date and last_payment_date are not stored
-                user_info['last_payment_date'] = \
-                    CedesMemberData.get_last_payment_date(
-                        user_info['account_bills'])
-                user_info['expiration_date'] = \
-                    CedesMemberData.get_expiration_date(user_info['last_payment_date'])
-                user_info['credit_expiration_warning'] = False
-                user_info['credit_expired_warning'] = False
-                if user_info['expiration_date']:
-                    if user_info['expiration_date'] > self.now and \
-                       user_info['expiration_date'] - self.now < 30:
-                        user_info['credit_expiration_warning'] = True
-                    if user_info['expiration_date'] <= self.now:
-                        user_info['credit_expired_warning'] = True
-                # bill waiting payment date
-                user_info['payment_expiration_date'] = None
-                bill_waiting_payment = CedesMemberData._bill_waiting_payment(user_info['account_bills'])
-                user_info['payment_expiration_warning'] = False
-                user_info['payment_expired_warning'] = False
-                if bill_waiting_payment:
-                    user_info['payment_expiration_date'] = bill_waiting_payment['date'] + 30
-                    if user_info['payment_expiration_date'] > self.now and \
-                       user_info['payment_expiration_date'] - self.now < 10:
-                        user_info['payment_expiration_warning'] = True
-                    if user_info['payment_expiration_date'] <= self.now:
-                        user_info['payment_expired_warning'] = True
-        import ipdb; ipdb.set_trace()
+        self.now = DateTime()
+        ploneview = getMultiAdapter((self.context, self.request), name='plone')
+        self.toLocalizedTime = ploneview.toLocalizedTime

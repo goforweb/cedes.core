@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 
 from cedes.core import logger
+from cedes.core.content.resource import IResource
 from cedes.core.events import onThemeAdded
 from copy import deepcopy
 from eea.facetednavigation.criteria.interfaces import ICriteria
@@ -191,3 +192,13 @@ def upgrade_to_13(context):
     portal_types['Bibliographie'].title = 'Bibliographie'
     portal_types['Theme'].title = 'Thème'
 
+
+def upgrade_to_14(context):
+    """SearchableText of resources is normalized as a whole (normalize_data) like the
+       faceted search query, only rich text fields were: words of titles, authors or
+       associated themes were not found when their plural was searched."""
+    catalog = api.portal.get_tool('portal_catalog')
+    brains = catalog.unrestrictedSearchResults(object_provides=IResource.__identifier__)
+    for brain in brains:
+        brain._unrestrictedGetObject().reindexObject(idxs=['SearchableText'])
+    logger.info('Reindexed SearchableText of %d resources.', len(brains))

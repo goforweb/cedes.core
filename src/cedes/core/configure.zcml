@@ -49,11 +49,6 @@
     <adapter name="user_ratings"
              factory=".indexes.user_ratings" />
 
-    <!-- plone.textindexer behavior (SearchableText) RichText converter -->
-    <adapter
-        zcml:condition="installed plone.app.textfield"
-        factory="cedes.core.indexes.ResourceRichTextIndexFieldConverter" />
-
     <!-- plone.textindexer behavior (SearchableText) extender -->
     <adapter factory="cedes.core.indexes.ResourceSearchableTextExtender"
              name="ResourceSearchableTextExtender" />

@@ -13,6 +13,7 @@ from cedes.core.upgrades import upgrade_to_10
 from cedes.core.upgrades import upgrade_to_11
 from cedes.core.upgrades import upgrade_to_12
 from cedes.core.upgrades import upgrade_to_13
+from cedes.core.upgrades import upgrade_to_14
 from cedes.core.utils import get_intid
 from eea.facetednavigation.criteria.interfaces import ICriteria
 from eea.facetednavigation.interfaces import IDisableSmartFacets
@@ -24,6 +25,8 @@ from plone.app.testing import TEST_USER_ID
 from plone.app.querystring.interfaces import IQuerystringRegistryReader
 from plone.base.interfaces.resources import IBundleRegistry
 from plone.registry.interfaces import IRegistry
+from Products.CMFCore.indexing import processQueue
+from types import SimpleNamespace
 from z3c.relationfield.relation import RelationValue
 from zope.annotation.interfaces import IAnnotations
 from zope.component import getUtility
@@ -276,3 +279,19 @@ class TestUpgrades(unittest.TestCase):
         self.assertRegex(c1_widget, r'<option[^>]*value="Bibliographie"[^>]*>\s*Bibliographie\s*</option>')
         self.assertNotIn('Ouvrage', c1_widget)
 
+    def test_upgrade_to_14(self):
+        theme = api.content.create(container=self.portal['plan'], type='Theme', id='theme', title='Theme')
+        title = 'Entrepreneurs : tordez le cou aux idées reçues'
+        article = api.content.create(container=self.portal, type='ArticleGratuit', id='article',
+                                     title=title, cr_classification=[RelationValue(get_intid(theme))])
+        # SearchableText was indexed without normalizing the title
+        processQueue()
+        catalog = self.portal.portal_catalog
+        rid = catalog.getrid('/'.join(article.getPhysicalPath()))
+        catalog._catalog.getIndex('SearchableText').index_object(rid, SimpleNamespace(SearchableText=title))
+        handler = theme.restrictedTraverse('@@faceted_query')
+        self.layer['request'].form = {'c3[]': 'entrepreneurs tordez'}
+        self.assertEqual(list(handler.query(batch=False)), [])
+
+        upgrade_to_14(self.portal.portal_setup)
+        self.assertEqual([brain.getId for brain in handler.query(batch=False)], ['article'])

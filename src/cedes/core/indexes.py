@@ -5,19 +5,15 @@
 # GNU General Public License (GPL)
 #
 
-from cedes.core import logger
 from cedes.core.content.resource import IResource
 from cedes.core.interfaces import ICeDESLoveThumbsDontYou
 from cedes.core.utils import normalize_data
 from cioppino.twothumbs.rate import yays
-from plone.app.dexterity.textindexer.converters import DexterityRichTextIndexFieldConverter
-from plone.app.dexterity.textindexer.interfaces import IDexterityTextIndexFieldConverter
+from plone.app.dexterity.textindexer.behavior import IDexterityTextIndexer
+from plone.app.dexterity.textindexer.indexer import dynamic_searchable_text_indexer
 from plone.app.dexterity.textindexer.interfaces import IDynamicTextIndexExtender
-from plone.app.textfield.interfaces import IRichText
 from plone.indexer import indexer
-from z3c.form.interfaces import IWidget
 from zope.annotation import IAnnotations
-from zope.component import adapter
 from zope.component import adapts
 from zope.interface import implementer
 
@@ -86,24 +82,6 @@ def colophon_with_author(resource):
     return resource.get_colophon_with_author()
 
 
-@implementer(IDexterityTextIndexFieldConverter)
-@adapter(IResource, IRichText, IWidget)
-class ResourceRichTextIndexFieldConverter(DexterityRichTextIndexFieldConverter):
-    """ """
-
-    def convert(self):
-        """After RichText has been converted to text/plain,
-           normalize the result."""
-        data = super(ResourceRichTextIndexFieldConverter, self).convert()
-        try:
-            data = normalize_data(data)
-        except Exception:
-            logger.error(
-                "Object at '%s' could not be reindexed correctly!" % ' '.join(
-                    self.context.getPhysicalPath()))
-        return data
-
-
 @implementer(IDynamicTextIndexExtender)
 class ResourceSearchableTextExtender(object):
 
@@ -120,3 +98,16 @@ class ResourceSearchableTextExtender(object):
             res += list(theme.Subject())
         res = ' '.join(res)
         return res
+
+
+@indexer(IDexterityTextIndexer)
+def SearchableText(obj):
+    """Replaces the plone.textindexer behavior indexer (overrides.zcml), an indexer
+       for IResource is never used: behavior markers come first in what it provides.
+       Whole text of resources (title, searchable fields, associated themes) is
+       normalized like the faceted search query (normalize_data), so singular and
+       plural match."""
+    text = dynamic_searchable_text_indexer(obj)()
+    if IResource.providedBy(obj):
+        text = normalize_data(text)
+    return text

@@ -46,4 +46,9 @@
     <utility factory=".vocabularies.CeDESPrincipalsFactory"
              name="plone.app.vocabularies.Principals" />
 
+    <!-- SearchableText of resources is normalized (normalize_data), replaces the
+         plone.textindexer behavior indexer, more specific than IResource -->
+    <adapter name="SearchableText"
+             factory="cedes.core.indexes.SearchableText" />
+
 </configure>

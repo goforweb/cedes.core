@@ -103,6 +103,14 @@ Changelog
   "Ouvrage" and "Subdivision" (e.g. in the "Type de ressource" faceted filter and the
   "Ajouter" menu). Upgrade step to 13.
   [gbastien]
+- Fixed faceted search not finding words of titles, authors or associated themes when
+  searched in plural (e.g. "entrepreneurs tordez"): like in `Products.cedes`, the whole
+  `SearchableText` of resources is normalized with `normalize_data` (accents, case,
+  trailing "s" and "x"), as the faceted query is: it replaces the `plone.textindexer`
+  behavior indexer (`overrides.zcml`), more specific than `IResource`, the rich text
+  converter of resources was never used either. Upgrade step to 14 reindexes
+  `SearchableText` of resources.
+  [gbastien]
 - Display the faceted filters on the plan root (`PlanClassement`) so a search may be
   done from the plan: imported plan used smart facets that only display filters with
   paginated results. Upgrade step to 8 disables smart facets on `PlanClassement`.

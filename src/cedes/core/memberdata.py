@@ -116,8 +116,7 @@ class ICeDESUserDataSchema(Interface):
         required=False)
     email = pau_schema.ProtectedEmail(
         title=_(u'title_email', default=u'Email'),
-        description=u'We will use this address if you need to recover your '
-                    u'password',
+        description=u'Nous utiliserons cette adresse si vous devez récupérer votre mot de passe.',
         required=True,
         constraint=pau_schema.checkEmailAddress,
     )
@@ -220,7 +219,7 @@ class ICeDESUserDataSchema(Interface):
                     'email',
                     Invalid('Un compte est déjà lié à l\'adresse e-mail "{0}". '
                             'Utilisez les procédures "Obtenir votre nom d\'utilisateur" et '
-                            '"Réinitialiser votre mot de passe" disponible via le lien '
+                            '"Réinitialiser votre mot de passe" disponibles via le lien '
                             '"Se connecter" pour récupérer votre identifiant et '
                             'votre mot de passe.'.format(data.email)))
         else:
@@ -241,22 +240,22 @@ class ICeDESUserDataSchema(Interface):
             if data.bill_name and len(data.bill_name) > 64:
                 raise WidgetActionExecutionError(
                     'bill_name',
-                    Invalid('La champ "Nom pour facturation" ne peut dépasser 64 caractères.'))
+                    Invalid('Le champ "Nom pour facturation" ne peut dépasser 64 caractères.'))
 
             if data.bill_address and len(data.bill_address) > 64:
                 raise WidgetActionExecutionError(
                     'bill_address',
-                    Invalid('La champ "Adresse pour facturation" ne peut dépasser 64 caractères.'))
+                    Invalid('Le champ "Adresse pour facturation" ne peut dépasser 64 caractères.'))
 
             if data.bill_postal_code and len(data.bill_postal_code) > 64:
                 raise WidgetActionExecutionError(
                     'bill_postal_code',
-                    Invalid('La champ "Code postal" ne peut dépasser 64 caractères.'))
+                    Invalid('Le champ "Code postal" ne peut dépasser 64 caractères.'))
 
             if data.bill_locality and len(data.bill_locality) > 64:
                 raise WidgetActionExecutionError(
                     'bill_locality',
-                    Invalid('La champ "Localité" ne peut dépasser 64 caractères.'))
+                    Invalid('Le champ "Localité" ne peut dépasser 64 caractères.'))
 
             # TVA validity
             if data.bill_tva and data.bill_tva:
@@ -442,7 +441,7 @@ class CedesMemberData(MemberData):
             subject="[CeDES] - Erreur de l'application comptable",
             template_name='mail_registration_error_manager',
             options={'member_id': self.getId(),
-                     'error_text': "SERVEUR INDISPONIBLE, L'application CeDES tentera de se "
+                     'error_text': "SERVEUR INDISPONIBLE, l'application CeDES tentera de se "
                      "reconnecter à l'application comptable plus tard.", })
         return False
 
@@ -654,7 +653,7 @@ class CedesMemberData(MemberData):
             registration_date = self.get_registration_date()
             # sends an email p_days after registration
             if registration_date + days < now:
-                send_mail("[CeDES] - Votre inscription au site cedes",
+                send_mail("[CeDES] - Votre inscription au site du CeDES",
                           template_name='mail_registration_no_login_notification',
                           options={'title': self.Title()},
                           mto=self.get_email())

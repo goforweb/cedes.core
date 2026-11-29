@@ -123,20 +123,22 @@ div.faceted_loading {
         flex-basis: 100%;
     }
 }
-/* criterion with custom_css "hide-title": title is only for screen readers */
-#faceted-form .faceted-widget.hide-title legend {
+/* space between start and end dates of date range filters ("Période (Du/Au)", ...) */
+#faceted-form .faceted-daterange-widget-form {
+    column-gap: 0.5em;
+}
+/* criterion with custom_css "hide-labels" (like "J'aime"): options are checkboxes without
+   visible label, labels are only for screen readers */
+#faceted-form .faceted-widget.hide-labels ul {
+    padding-left: 0;
+}
+#faceted-form .faceted-widget.hide-labels li label {
     position: absolute;
     width: 1px;
     height: 1px;
     overflow: hidden;
     clip: rect(0 0 0 0);
     white-space: nowrap;
-}
-/* without title, the content is vertically centered next to the other filters */
-#content #faceted-form .faceted-widget.hide-title > fieldset {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
 }
 #content #faceted-form .faceted-widgets > .faceted-widget > fieldset {
     flex-grow: 1;

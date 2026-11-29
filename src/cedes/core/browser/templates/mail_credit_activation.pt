@@ -4,4 +4,4 @@ Rendez-vous dès aujourd'hui sur CeDES 100% à l'adresse suivante : <span tal:
 
 Votre compte a été crédité de <span tal:replace="options/credit"/> points.
 
-Bonne visite et bon travail de la part de l'Equipe du CeDES
+Bonne visite et bon travail de la part de l'équipe du CeDES

@@ -9,10 +9,11 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0\n"
-"Language-Code: en\n"
-"Language-Name: English\n"
+"Language: fr\n"
+"Language-Code: fr\n"
+"Language-Name: Français\n"
 "Preferred-Encodings: utf-8 latin1\n"
-"Domain: DOMAIN\n"
+"Domain: plone\n"
 
 #: ../browser/member.py:641
 msgid "Action annulée."
@@ -29,18 +30,6 @@ msgstr "Annuler"
 #: ../profiles/default/actions.xml
 msgid "Contact"
 msgstr ""
-
-#: ../profiles/default/types/EmailContent.xml
-msgid "EmailContent"
-msgstr ""
-
-#: ../browser/member.py:564
-msgid "Error trying to extract accounting_mode from PDF file, raised error was {0}"
-msgstr "Error trying to extract accounting_mode from PDF file, raised error was {0}"
-
-#: ../browser/member.py:582
-msgid "Error trying to extract bill_id from PDF file, raised error was {0}"
-msgstr "Error trying to extract bill_id from PDF file, raised error was {0}"
 
 #: ../browser/member.py:487
 msgid "Facture/Note de crédit au format PDF"
@@ -74,7 +63,7 @@ msgid "Send"
 msgstr "Envoyer"
 
 msgid "Send for test"
-msgstr "Envoyer en test"
+msgstr "Envoyer un test"
 
 #. Default: "No items changed yet."
 #: ../browser/templates/portlet_recent.pt:73
@@ -198,7 +187,7 @@ msgstr "Nom pour facturation"
 #. Default: "Bill postal code"
 #: ../memberdata.py:188
 msgid "title_bill_postal_code"
-msgstr "Code Postal"
+msgstr "Code postal"
 
 #. Default: "Bill tva"
 #: ../memberdata.py:173
@@ -302,7 +291,7 @@ msgstr "Téléphone"
 #: ../browser/membersearch.py:138
 #: ../memberdata.py:157
 msgid "title_school_postal_code"
-msgstr "Code Postal"
+msgstr "Code postal"
 
 #. Default: "Search"
 #: ../browser/membersearch.py:179
@@ -312,7 +301,7 @@ msgstr "Rechercher"
 #. Default: "Newsletter?"
 #: ../browser/membersearch.py:163
 msgid "title_search_newsletter"
-msgstr ""
+msgstr "Abonné à la newsletter?"
 
 #. Default: "User Name"
 #: ../browser/membersearch.py:122
@@ -320,19 +309,49 @@ msgid "title_user_name"
 msgstr "Identifiant"
 
 msgid "Published to members"
-msgstr "Publié aux membres"
+msgstr "Publié pour les membres"
 
 msgid "This will hide element for members."
-msgstr "Ceci rendra l'élément inaccessible à tout le monde."
+msgstr "Ceci rendra l'élément inaccessible aux membres."
 
 msgid "Publishing the item makes it visible to members."
 msgstr "Publier un élément le rendra accessible aux membres."
 
 msgid "Published to everyone"
-msgstr "Publié aux membres et aux anonymes"
+msgstr "Publié pour tout le monde"
 
 msgid "Publishing the item makes it visible to everyone including anonymous."
 msgstr "Publier un élément le rendra accessible à tout le monde y compris aux anonymes."
 
-msgid "Theme"
-msgstr "Thème"
+msgid "Two States Open Workflow"
+msgstr "Workflow à deux états ouvert à tous"
+
+msgid "- 2 states workflow used resources accessible by anonymous. - initial_state is private and element may be published to everyone."
+msgstr "- Workflow à deux états pour les ressources accessibles aux anonymes. - L'état initial est privé et l'élément peut être publié pour tout le monde."
+
+msgid "Two States Private Workflow"
+msgstr "Workflow à deux états réservé aux membres"
+
+msgid "- 2 states workflow used for private resources. - initial_state is private and element may be published."
+msgstr "- Workflow à deux états pour les ressources réservées aux membres. - L'état initial est privé et l'élément peut être publié."
+
+msgid "Can only be seen and edited by the managers."
+msgstr "Visible et modifiable uniquement par les gestionnaires."
+
+msgid "Visible to everyone, including anonymous, editable by managers."
+msgstr "Visible par tout le monde, y compris les anonymes, modifiable par les gestionnaires."
+
+msgid "Visible to members and managers, editable by managers."
+msgstr "Visible par les membres et les gestionnaires, modifiable par les gestionnaires."
+
+msgid "Publish content to everyone"
+msgstr "Publier l'élément pour tout le monde"
+
+msgid "Publish content to members"
+msgstr "Publier l'élément pour les membres"
+
+msgid "Set element back to private"
+msgstr "Remettre l'élément en privé"
+
+msgid "This will hide element from everyone."
+msgstr "Ceci rendra l'élément inaccessible à tout le monde."

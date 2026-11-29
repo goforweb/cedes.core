@@ -68,4 +68,31 @@
       profile="cedes.core:default"
       />
 
+  <genericsetup:upgradeStep
+      title="Upgrade cedes.core to 8"
+      description="Display faceted filters on PlanClassement."
+      source="7"
+      destination="8"
+      handler=".upgrades.upgrade_to_8"
+      profile="cedes.core:default"
+      />
+
+  <genericsetup:upgradeStep
+      title="Upgrade cedes.core to 9"
+      description="J'aime faceted filter displays its title and a checkbox without label."
+      source="8"
+      destination="9"
+      handler=".upgrades.upgrade_to_9"
+      profile="cedes.core:default"
+      />
+
+  <genericsetup:upgradeStep
+      title="Upgrade cedes.core to 10"
+      description="Date indexes are sortable (faceted Tri filter), Email type title not translated."
+      source="9"
+      destination="10"
+      handler=".upgrades.upgrade_to_10"
+      profile="cedes.core:default"
+      />
+
 </configure>

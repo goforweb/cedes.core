@@ -10,7 +10,7 @@ Precedence: bulk
 
 Bienvenue <span tal:replace="member/Title" />,
 
-le CeDES a bien reçu votre inscription et vous en remercie.
+Le CeDES a bien reçu votre inscription et vous en remercie.
 
 Vous pouvez dès à présent définir votre mot de passe à l'adresse suivante : <span tal:replace="python:view.construct_url(reset['randomstring'])+'?userid='+member.getUserName()" />
 

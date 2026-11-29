@@ -4,9 +4,11 @@ from cedes.core import logger
 from cedes.core.events import onThemeAdded
 from copy import deepcopy
 from eea.facetednavigation.criteria.interfaces import ICriteria
+from eea.facetednavigation.interfaces import IDisableSmartFacets
 from plone import api
 from plone.registry.interfaces import IRegistry
 from zope.component import getUtility
+from zope.interface import alsoProvides
 
 
 def upgrade_to_2(context):
@@ -102,3 +104,36 @@ def upgrade_to_7(context):
         # criteria are stored in a PersistentList
         criteria.criteria._p_changed = True
     logger.info('Updated "J\'aime" faceted filter.')
+
+
+def upgrade_to_8(context):
+    """Display faceted filters on PlanClassement so a search may be done from the plan.
+       With smart facets (enabled for imported PlanClassement), filters are only displayed
+       when results are paginated, the plan is displayed instead of results."""
+    catalog = api.portal.get_tool('portal_catalog')
+    for brain in catalog.unrestrictedSearchResults(portal_type='PlanClassement'):
+        plan = brain._unrestrictedGetObject()
+        alsoProvides(plan, IDisableSmartFacets)
+        plan.reindexObject(idxs=['object_provides'])
+    logger.info('Disabled smart facets on PlanClassement.')
+
+
+def upgrade_to_9(context):
+    """"J'aime" faceted filter displays its title and a checkbox without visible label."""
+    catalog = api.portal.get_tool('portal_catalog')
+    for brain in catalog.unrestrictedSearchResults(portal_type='PlanClassement'):
+        criteria = ICriteria(brain._unrestrictedGetObject())
+        for criterion in criteria.values():
+            if criterion.get('index') == 'user_ratings':
+                criterion.update(custom_css='hide-labels')
+        # criteria are stored in a PersistentList
+        criteria.criteria._p_changed = True
+    logger.info('Updated "J\'aime" faceted filter.')
+
+
+def upgrade_to_10(context):
+    """Date indexes are sortable (querystring registry), the faceted "Tri" filter
+       ignored "Date de parution" and "Date d'encodage sur le CeDES".
+       EmailContent title "Email" was translated as "Adresse courriel" (plone domain)."""
+    context.runImportStepFromProfile('profile-cedes.core:default', 'plone.app.registry')
+    api.portal.get_tool('portal_types')['EmailContent'].i18n_domain = 'cedes.core'

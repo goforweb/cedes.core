@@ -4,13 +4,13 @@
      style="display:none;">
   <tal:icon tal:replace="structure python:icons.tag('plone-statusmessage-info', tag_alt='', tag_class='statusmessage-icon mb-1 me-2')" />
   <strong>Info:</strong>
-  <span>Synchronisation en cours... Veuillez Patienter...</span>
+  <span>Synchronisation en cours... Veuillez patienter...</span>
   &nbsp;&nbsp;<img tal:attributes="src string:${view/portal_url}/++plone++cedes.core/spinner_small.gif" />
 </div>
 
 <p>
   Vous pouvez parcourir ici les articles de belga.press déjà téléchargés sur le serveur.
-  Sélectionnez un article ci-dessous et cliquez sur "Importer" pour rajouter cet article au répertoire courant.
+  Sélectionnez un article ci-dessous et cliquez sur "Importer" pour ajouter cet article au répertoire courant.
 </p>
 
 <div class="formControls">
@@ -31,7 +31,7 @@
           <thead>
                 <tr>
                   <th>Nom du répertoire</th>
-                  <th>Nombre d'article</th>
+                  <th>Nombre d'articles</th>
                   <th>Prix</th>
                 </tr>
           </thead>
@@ -57,7 +57,7 @@
                     <th></th>
                     <th>Titre de l'article</th>
                     <th>PDF</th>
-                    <th>Preview</th>
+                    <th>Aperçu</th>
                     <th>Date</th>
                     <th>Journal</th>
                   </tr>
@@ -97,7 +97,7 @@
                   <span tal:condition="python:article.get('article_pdf')=='non'">non</span>
                   <span tal:condition="python:article.get('article_pdf_error')">
                     <a tal:attributes="onclick string:javascript:document.getElementById('error-${folder/folder_id}-${article/article_id}').style.display='block';;return false;;">
-                    <span style="color:red">error</span></a>
+                    <span style="color:red">erreur</span></a>
                     <span tal:attributes="id string:error-${folder/folder_id}-${article/article_id}" tal:content="article/article_pdf_error" style="display:none"/>
                   </span>
                </td>

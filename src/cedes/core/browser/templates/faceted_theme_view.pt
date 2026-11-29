@@ -45,7 +45,7 @@
                     <span tal:omit-tag="" tal:content="batch_length">234</span> <span tal:replace="python:batch_length>1 and 'éléments correspondent à vos critères de recherche' or 'élément correspond à vos critères de recherche'"/>
                 </h3>
             </div>
-            <a class="reinit_faceted_search" href="#" onclick="event.preventDefault();resetFaceted();">Réintialiser la recherche</a>
+            <a class="reinit_faceted_search" href="#" onclick="event.preventDefault();resetFaceted();">Réinitialiser la recherche</a>
 
             <tal:results condition="folderContents">
               <tal:block define="common_result_listing_content context/@@common-result-listing-content/index;">

@@ -23,6 +23,32 @@
     </value>
   </record>
 
+  <!-- date indexes are sortable, used by the faceted "Tri" filter -->
+  <records interface="plone.app.querystring.interfaces.IQueryField"
+           prefix="plone.app.querystring.field.cr_date_index">
+    <value key="title">Date de parution</value>
+    <value key="enabled">False</value>
+    <value key="sortable">True</value>
+    <value key="operations">
+      <element>plone.app.querystring.operation.date.lessThan</element>
+      <element>plone.app.querystring.operation.date.largerThan</element>
+      <element>plone.app.querystring.operation.date.between</element>
+    </value>
+    <value key="group">Dates</value>
+  </records>
+  <records interface="plone.app.querystring.interfaces.IQueryField"
+           prefix="plone.app.querystring.field.cr_first_classification_date_index">
+    <value key="title">Date d'encodage sur le CeDES</value>
+    <value key="enabled">False</value>
+    <value key="sortable">True</value>
+    <value key="operations">
+      <element>plone.app.querystring.operation.date.lessThan</element>
+      <element>plone.app.querystring.operation.date.largerThan</element>
+      <element>plone.app.querystring.operation.date.between</element>
+    </value>
+    <value key="group">Dates</value>
+  </records>
+
   <records prefix="plone.resources/cedes.core"
            interface="Products.CMFPlone.interfaces.IResourceRegistry">
     <value key="css">

@@ -38,7 +38,7 @@ class IEmailContent(IDocument):
         required=False, )
 
     send_to_everybody = schema.Bool(
-        title='Envoyer à tout le monde (même les membres qui ont décochés la case '
+        title='Envoyer à tout le monde (même les membres qui ont décoché la case '
               '\"Recevoir notre newsletter?\")?',
         required=False,
         default=False, )

@@ -256,7 +256,7 @@ class TestDownloadArticlePDFView(BelgaPressViewsTestCase):
         with open(os.path.join(self.belgapress_path, LABEL_ID, 'f0d_1.pdf'), 'rb') as pdf_file:
             self.assertEqual(view(folderId=LABEL_ID, articleId='f0d_1'), pdf_file.read())
         self.assertEqual(self.request.response.getHeader('Content-Type'), 'application/pdf')
-        self.assertEqual(view(folderId=LABEL_ID, articleId='unknown'), 'No PDF')
+        self.assertEqual(view(folderId=LABEL_ID, articleId='unknown'), 'Pas de PDF')
 
 
 class TestDownloadArticleImageView(BelgaPressViewsTestCase):

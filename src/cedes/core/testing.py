@@ -2,6 +2,7 @@
 
 from plone import api
 from plone.app.testing import applyProfile
+from plone.app.testing import FunctionalTesting
 from plone.app.testing import IntegrationTesting
 from plone.app.testing import PLONE_FIXTURE
 from plone.app.testing import PloneSandboxLayer
@@ -43,3 +44,6 @@ class CedesCoreLayer(PloneSandboxLayer):
 CEDES_CORE_FIXTURE = CedesCoreLayer()
 CEDES_CORE_INTEGRATION_TESTING = IntegrationTesting(
     bases=(CEDES_CORE_FIXTURE, ), name='CedesCoreLayer:IntegrationTesting')
+# tests may commit, needed for example to have blobs on the file system (streamed)
+CEDES_CORE_FUNCTIONAL_TESTING = FunctionalTesting(
+    bases=(CEDES_CORE_FIXTURE, ), name='CedesCoreLayer:FunctionalTesting')

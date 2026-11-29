@@ -56,12 +56,14 @@ class FacetedSortingVocabulary(object):
 
     def __call__(self, context):
         res = []
-        res.append(SimpleTerm('cr_date',
-                              'cr_date',
+        # values are sortable indexes (registry plone.app.querystring.field.*.sortable),
+        # the faceted sorting widget ignores the others
+        res.append(SimpleTerm('cr_date_index',
+                              'cr_date_index',
                               u'Date de parution (pour les articles)'))
         res.append(SimpleTerm('cr_first_classification_date_index',
                               'cr_first_classification_date_index',
-                              u'Date d\'encodage sur le CeDES (toutes resources)'))
+                              u'Date d\'encodage sur le CeDES (toutes ressources)'))
         res.append(SimpleTerm('positive_ratings', 'positive_ratings', u'Les plus aimées'))
         return SimpleVocabulary(res)
 

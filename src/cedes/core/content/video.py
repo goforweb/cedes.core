@@ -22,7 +22,7 @@ class IVideo(ILien):
     directives.order_before(cr_preview='remoteUrl')
     cr_preview = RichTextField(
         title='Aperçu',
-        description='Code HTML intégration vidéo',
+        description="Code HTML d'intégration de la vidéo",
         required=False, )
 
 

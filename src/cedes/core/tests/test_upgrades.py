@@ -7,16 +7,22 @@ from cedes.core.upgrades import upgrade_to_3
 from cedes.core.upgrades import upgrade_to_5
 from cedes.core.upgrades import upgrade_to_6
 from cedes.core.upgrades import upgrade_to_7
+from cedes.core.upgrades import upgrade_to_8
+from cedes.core.upgrades import upgrade_to_9
+from cedes.core.upgrades import upgrade_to_10
 from eea.facetednavigation.criteria.interfaces import ICriteria
+from eea.facetednavigation.interfaces import IDisableSmartFacets
 from eea.facetednavigation.interfaces import IFacetedNavigable
 from eea.facetednavigation.layout.interfaces import IFacetedLayout
 from plone import api
 from plone.app.testing import setRoles
 from plone.app.testing import TEST_USER_ID
+from plone.app.querystring.interfaces import IQuerystringRegistryReader
 from plone.base.interfaces.resources import IBundleRegistry
 from plone.registry.interfaces import IRegistry
 from zope.component import getUtility
 from zope.interface import directlyProvides
+from zope.interface import noLongerProvides
 
 import unittest
 
@@ -136,3 +142,49 @@ class TestUpgrades(unittest.TestCase):
         self.assertRegex(c11_widget, r'<label[^>]*>\s*J\'aime\s*</label>')
         # the user id is the value, it is not displayed
         self.assertNotRegex(c11_widget, r'>\s*test_user_1_\s*<')
+
+    def test_upgrade_to_8(self):
+        plan = self.portal['plan']
+        # imported PlanClassement used smart facets, filters were hidden as the plan
+        # is displayed instead of paginated results
+        noLongerProvides(plan, IDisableSmartFacets)
+        html = plan.restrictedTraverse('facetednavigation_view')()
+        self.assertNotIn('id="faceted-center-column"', html)
+
+        upgrade_to_8(self.portal.portal_setup)
+        self.assertTrue(IDisableSmartFacets.providedBy(plan))
+        # filters are displayed above the plan
+        html = plan.restrictedTraverse('facetednavigation_view')()
+        self.assertIn('id="faceted-center-column"', html)
+        self.assertIn('Type de ressource', html)
+
+    def test_upgrade_to_9(self):
+        plan = self.portal['plan']
+        theme = api.content.create(container=plan, type='Theme', id='theme', title='Theme')
+        # upgrade_to_7 hid the title of the "J'aime" filter
+        ICriteria(plan).get('c11').update(custom_css='hide-title')
+
+        upgrade_to_9(self.portal.portal_setup)
+        self.assertEqual(ICriteria(plan).get('c11').get('custom_css'), 'hide-labels')
+        # title "J'aime" and a checkbox whose label "J'aime" is hidden with CSS
+        html = theme.restrictedTraverse('facetednavigation_view')()
+        self.assertRegex(html, r'<div[^>]*class="[^"]*hide-labels[^"]*"[^>]*id="c11_widget"'
+                               r'|<div[^>]*id="c11_widget"[^>]*class="[^"]*hide-labels')
+        c11_widget = html[html.index('id="c11_widget"'):]
+        c11_widget = c11_widget[:c11_widget.index('</fieldset>')]
+        self.assertRegex(c11_widget, r'<legend[^>]*>\s*J\'aime\s*</legend>')
+        self.assertRegex(c11_widget, r'<label class="form-check-label"[^>]*>\s*J\'aime\s*</label>')
+
+    def test_upgrade_to_10(self):
+        registry = getUtility(IRegistry)
+        # date indexes were not sortable
+        for index in ('cr_date_index', 'cr_first_classification_date_index'):
+            prefix = 'plone.app.querystring.field.{0}.'.format(index)
+            for key in list(registry.records.keys(min=prefix, max=prefix + '\xff')):
+                del registry.records[key]
+        self.assertNotIn('cr_date_index', IQuerystringRegistryReader(registry)()['sortable_indexes'])
+
+        upgrade_to_10(self.portal.portal_setup)
+        sortable_indexes = IQuerystringRegistryReader(registry)()['sortable_indexes']
+        self.assertIn('cr_date_index', sortable_indexes)
+        self.assertIn('cr_first_classification_date_index', sortable_indexes)

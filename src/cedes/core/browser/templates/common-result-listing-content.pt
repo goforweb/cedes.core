@@ -17,7 +17,7 @@
                    is_cedes_free python: member.is_cedes_free();">
 
     <h3 tal:condition="python: not request.get('folderContents') and context.portal_type in ('Theme', 'PlanClassement') and not '@@updated_search' in context.REQUEST['URL']">
-      <span tal:replace="python:(batch.sequence_length>1) and 'Resources class&eacute;es' or 'Resource class&eacute;e'"/> : <span tal:replace="python:batch.sequence_length"/>
+      <span tal:replace="python:(batch.sequence_length>1) and 'Ressources class&eacute;es' or 'Ressource class&eacute;e'"/> : <span tal:replace="python:batch.sequence_length"/>
     </h3>
 
     <!-- Search results -->
@@ -68,7 +68,7 @@
                 pour confirmer!
               </span>
               <span tal:condition="is_cedes_free">Vous devez &ecirc;tre membre CeDES 100% pour pouvoir consulter les articles payants ou les s&eacute;quences d'apprentissage.<br>Allez dans <a tal:attributes="href string:${portal_url}/@@my-account">"Mon compte"</a> pour modifier votre abonnement.</span>
-              <span tal:condition="python:not is_cedes_free and not(member.check_balance(1)) and not viewable"> <strong>Solde Insuffisant</strong> : Pour recevoir des cr&eacute;dits, veuillez renouveler votre abonnement et/ou honorer la facture qui vous sera (ou a &eacute;t&eacute;) envoy&eacute;e.</span>
+              <span tal:condition="python:not is_cedes_free and not(member.check_balance(1)) and not viewable"> <strong>Solde insuffisant</strong> : Pour recevoir des cr&eacute;dits, veuillez renouveler votre abonnement et/ou honorer la facture qui vous sera (ou a &eacute;t&eacute;) envoy&eacute;e.</span>
             </div>
 
             <a href="" class=""

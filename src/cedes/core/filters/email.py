@@ -20,7 +20,7 @@ class Renderer(object):
         "header": "<p>Cher membre,</p>",
         "footer": "<p>Bon travail,</p><p>L'équipe du CeDES</p>",
         "newsletter":
-            "<p>Ce courriel pour vous informer des ressources introduites dans la base "
+            "<p>Ce courriel a pour but de vous informer des ressources introduites dans la base "
             "de données entre le {0} et le {1}.</p><p>Pour y accéder, cliquez sur "
             "le lien <a href='{2}' target='_blank'>{2}</a> pour être directement dirigé vers la liste des nouveautés.</p>"}
 

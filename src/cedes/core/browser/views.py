@@ -235,7 +235,7 @@ class CeDESNightTasks(BrowserView):
 
             creditState = member.reset_expired_credit(now=now)
             if creditState == 1:
-                out.append("%s : rappel crédits expirés envoyé et nouveau status CeDES Free" % member_id)
+                out.append("%s : rappel crédits expirés envoyé et nouveau statut CeDES Free" % member_id)
             if creditState == 2:
                 out.append("%s : crédits expirés, facture en attente" % member_id)
 
@@ -246,7 +246,7 @@ class CeDESNightTasks(BrowserView):
             if res is True:
                 out.append("%s : données envoyées à la comptabilité pour facture/note de crédit" % member_id)
             if res is False:
-                out.append("%s : nouvelle tentative d'envoi à la comptabilité échoué" % member_id)
+                out.append("%s : nouvelle tentative d'envoi à la comptabilité échouée" % member_id)
 
             res = member.send_payment_reminder(now=now, days=10)
             if res is True:
@@ -257,7 +257,7 @@ class CeDESNightTasks(BrowserView):
 
             if member.cancel_100_pc(now=now, days=30):
                 out.append("%s : annulation de la facture après 30 jours pour cause "
-                           "de non paiement. Devient cedes Free si balance nulle." % member_id)
+                           "de non-paiement. Devient CeDES Free si solde nul." % member_id)
 
         if not out:
             out = ["Aucune action à effectuer"]

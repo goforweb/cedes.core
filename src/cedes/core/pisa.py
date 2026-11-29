@@ -5,9 +5,14 @@
 # GNU General Public License (GPL)
 #
 
+from cedes.core import logger
+from io import BytesIO
 from io import StringIO
 from plone import api
+from plone.subrequest import subrequest
+from urllib.parse import urljoin
 
+import base64
 import os.path
 import xhtml2pdf.pisa as pisa
 
@@ -16,6 +21,37 @@ DATA_PATH = os.environ['BUILDOUT_DIR']
 DOSSIER_STRUCTURE_PATH = os.path.join(DATA_PATH, 'var/dossier-structure')
 if not os.path.exists(DOSSIER_STRUCTURE_PATH):
     os.mkdir(DOSSIER_STRUCTURE_PATH)
+
+
+def _link_callback(context):
+    """xhtml2pdf (since 0.2.29) does not fetch URLs resolving to an internal address
+       (localhost, the site behind its proxy), images of the site were missing.
+       URLs of the site are fetched with a subrequest, as the current user,
+       and given back as data: URIs, other URLs are left to xhtml2pdf."""
+    portal_url = api.portal.get().absolute_url() + '/'
+    base_url = context.absolute_url() + '/'
+    data_uris = {}
+
+    def callback(uri, rel):
+        url = urljoin(base_url, uri or '')
+        if not url.startswith(portal_url):
+            return None
+        if url not in data_uris:
+            # default stdout is a StringIO, streamed images (committed blobs) write bytes
+            response = subrequest(url, stdout=BytesIO())
+            body = response.getBody()
+            if response.getStatus() != 200 or not body:
+                logger.warning('PDF of %s: could not get %s (status %s)',
+                               context.absolute_url(), url, response.getStatus())
+                data_uris[url] = None
+            else:
+                if isinstance(body, str):
+                    body = body.encode('utf-8')
+                mimetype = (response.getHeader('content-type') or 'application/octet-stream').split(';')[0]
+                data_uris[url] = 'data:{0};base64,{1}'.format(mimetype, base64.b64encode(body).decode('ascii'))
+        return data_uris[url]
+
+    return callback
 
 
 def _get_pdf_file_path(ds):
@@ -73,10 +109,9 @@ def generate_pdf(self):
     content = self.restrictedTraverse('@@dossierstructure_pdf')()
 
     pisa.CreatePDF(
-          StringIO(content),
-          pdf_file)
-    #      link_callback=pisa.pisaLinkLoader(content).getFileName
-    #      )
+        StringIO(content),
+        pdf_file,
+        link_callback=_link_callback(self))
     pdf_file.close()
     self.plone_utils.addPortalMessage('PDF généré.')
     return self.REQUEST.RESPONSE.redirect(self.absolute_url())

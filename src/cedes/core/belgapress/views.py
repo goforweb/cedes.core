@@ -646,7 +646,7 @@ class DownloadArticlePDFView(BrowserView):
             self.request.RESPONSE.setHeader("Cache-Control", "no-store")
             self.request.RESPONSE.setHeader("Pragma", "no-cache")
             return content
-        return 'No PDF'
+        return 'Pas de PDF'
 
 
 class DownloadArticleImageView(BrowserView):

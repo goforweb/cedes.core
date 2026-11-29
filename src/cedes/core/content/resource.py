@@ -65,7 +65,7 @@ class IResource(model.Schema):
             'basePath': '/sitecedes/dossiers-structures',
             'selectableTypes': ['Point'], }, )
     cr_points = RelationList(
-        title='Points auxquels la resource est liée',
+        title='Points auxquels la ressource est liée',
         value_type=RelationChoice(
             vocabulary='plone.app.vocabularies.Catalog',
         ),

@@ -1,7 +1,7 @@
 <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
 
-  <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="fr"
-        lang="fr">
+  <!-- no xml:lang, with lang xhtml2pdf (html5lib DOM) fails: KeyError: (None, 'lang') -->
+  <html xmlns="http://www.w3.org/1999/xhtml" lang="fr">
 
 <head>
     <meta http-equiv="Content-Type"
@@ -232,7 +232,7 @@ padding-left:0.5em;
 
 
         <p class="documentHeading">
-          B. Resources
+          B. Ressources
         </p>
 
        <div tal:repeat="subitem python:[elt for elt in here.objectValues() if wf_tool.getInfoFor(elt, 'review_state') != 'private']" tal:omit-tag="">
@@ -287,20 +287,20 @@ padding-left:0.5em;
                 <br/><br/>
             </div>
             </span>
-          <div tal:define="prefix repeat/subitem/number" tal:repeat="subitem python:[elt for elt in subitem.objectValues() if wf_tool.getInfoFor(elt, 'review_state') != 'private']" tal:omit-tag="">
-            <h2 class="level2"> <span tal:replace="string:${prefix}.${repeat/subitem/number} ${subitem/Title}"/> </h2>
+          <div tal:repeat="subitem python:[elt for elt in subitem.objectValues() if wf_tool.getInfoFor(elt, 'review_state') != 'private']" tal:omit-tag="">
+            <h2 class="level2"> <span tal:replace="python: toc_view.point_number(subitem)"/> <span tal:replace="subitem/Title"/> </h2>
             <span metal:use-macro="here/dossierstructure_pdf/macros/subitem-resources"/>
-            <div tal:define="prefix string:${prefix}.${repeat/subitem/number}" tal:repeat="subitem python:[elt for elt in subitem.objectValues() if wf_tool.getInfoFor(elt, 'review_state') != 'private']" tal:omit-tag="">
-              <h3 class="level3"> <span tal:replace="string:${prefix}.${repeat/subitem/number} ${subitem/Title}"/> </h3>
+            <div tal:repeat="subitem python:[elt for elt in subitem.objectValues() if wf_tool.getInfoFor(elt, 'review_state') != 'private']" tal:omit-tag="">
+              <h3 class="level3"> <span tal:replace="python: toc_view.point_number(subitem)"/> <span tal:replace="subitem/Title"/> </h3>
               <span metal:use-macro="here/dossierstructure_pdf/macros/subitem-resources"/>
-              <div tal:define="prefix string:${prefix}.${repeat/subitem/number}" tal:repeat="subitem python:[elt for elt in subitem.objectValues() if wf_tool.getInfoFor(elt, 'review_state') != 'private']" tal:omit-tag="">
-                <h4 class="level4"> <span tal:replace="string:${prefix}.${repeat/subitem/number} ${subitem/Title}"/> </h4>
+              <div tal:repeat="subitem python:[elt for elt in subitem.objectValues() if wf_tool.getInfoFor(elt, 'review_state') != 'private']" tal:omit-tag="">
+                <h4 class="level4"> <span tal:replace="python: toc_view.point_number(subitem)"/> <span tal:replace="subitem/Title"/> </h4>
                 <span metal:use-macro="here/dossierstructure_pdf/macros/subitem-resources"/>
-                <div tal:define="prefix string:${prefix}.${repeat/subitem/number}" tal:repeat="subitem python:[elt for elt in subitem.objectValues() if wf_tool.getInfoFor(elt, 'review_state') != 'private']" tal:omit-tag="">
-                  <h5 class="level5" tal:content="string:${prefix}.${repeat/subitem/number} ${subitem/Title}"> </h5>
+                <div tal:repeat="subitem python:[elt for elt in subitem.objectValues() if wf_tool.getInfoFor(elt, 'review_state') != 'private']" tal:omit-tag="">
+                  <h5 class="level5"><span tal:replace="python: toc_view.point_number(subitem)"/> <span tal:replace="subitem/Title"/></h5>
                   <span metal:use-macro="here/dossierstructure_pdf/macros/subitem-resources"/>
-                  <div tal:define="prefix string:${prefix}.${repeat/subitem/number}" tal:repeat="subitem python:[elt for elt in subitem.objectValues() if wf_tool.getInfoFor(elt, 'review_state') != 'private']" tal:omit-tag="">
-                    <h6 class="level6" tal:content="string:${prefix}.${repeat/subitem/number} ${subitem/Title}"> </h6>
+                  <div tal:repeat="subitem python:[elt for elt in subitem.objectValues() if wf_tool.getInfoFor(elt, 'review_state') != 'private']" tal:omit-tag="">
+                    <h6 class="level6"><span tal:replace="python: toc_view.point_number(subitem)"/> <span tal:replace="subitem/Title"/></h6>
                     <span metal:use-macro="here/dossierstructure_pdf/macros/subitem-resources"/>
                   </div>
                 </div>

@@ -61,8 +61,34 @@ Changelog
   "Plus de filtres" no longer narrows the filters and results. The search button of
   the text filter is a search icon.
   [gbastien]
-- "J'aime" faceted filter is a checkbox labelled "J'aime" (it displayed the user id)
-  without title (`custom_css` `hide-title`). Upgrade step to 7 updates existing sites.
+- "J'aime" faceted filter only displays its title and a narrow checkbox (it displayed
+  the user id), its label "J'aime" is only for screen readers (`custom_css`
+  `hide-labels`). Upgrade steps to 7 and 9 update existing sites.
+  [gbastien]
+- "Tri" faceted filter offers again "Date de parution" and "Date d'encodage sur le
+  CeDES": date indexes are sortable (`plone.app.querystring` registry), "Date de
+  parution" used `cr_date` instead of the `cr_date_index` index. Upgrade step to 10.
+  [gbastien]
+- French: fixed spelling (templates, e-mails, messages, countries), translated workflow
+  titles and descriptions and English messages, removed unused translations, the
+  `Email` type title was translated "Adresse courriel" (upgrade step to 10).
+  Space between start and end dates of date range faceted filters.
+  [gbastien]
+- Fixed `KeyError: (None, 'lang')` when generating the PDF of a `DossierStructure`
+  with xhtml2pdf 0.2.29 (it unlinks the html5lib DOM, `xml:lang` and `lang` on the
+  `html` element share the same key), removed `xml:lang` from `dossierstructure_pdf.pt`.
+  [gbastien]
+- Images were missing from generated PDF: xhtml2pdf 0.2.29 does not fetch URLs
+  resolving to an internal address, a `link_callback` gets URLs of the site with a
+  subrequest and gives them to xhtml2pdf as `data:` URIs. The subrequest writes to a
+  `BytesIO`, its default `StringIO` failed on streamed images (blobs).
+  [gbastien]
+- Numbering of sub points in the PDF of a `DossierStructure` is the one of its table
+  of contents (`@@html-toc`), it ignored private points and `start_numbering_at`.
+  [gbastien]
+- Display the faceted filters on the plan root (`PlanClassement`) so a search may be
+  done from the plan: imported plan used smart facets that only display filters with
+  paginated results. Upgrade step to 8 disables smart facets on `PlanClassement`.
   [gbastien]
 - Fixed grouped import of PDF with PyPDF2 3 (`PdfReader`/`PdfWriter`), the merged
   PDF is written once, `cr_date` of imported articles is a `date`.

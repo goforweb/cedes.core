@@ -151,7 +151,7 @@
                                 </td>
                                 <td>
                                     <a tal:attributes="href python:portal_url + '/Members/@@member-debug?userid=' + userid;">
-                                        <span title="Debug" tal:content="structure python:icons.tag('zoom-in')" />
+                                        <span title="Débogage" tal:content="structure python:icons.tag('zoom-in')" />
                                     </a>
                                 </td>
                                 <td>

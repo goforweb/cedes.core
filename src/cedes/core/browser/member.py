@@ -120,7 +120,7 @@ class MemberDebugView(BrowserView):
         if pw_reset_data:
             randomstring = pw_reset_data[max(pw_reset_data.keys())]
             self.computed['pw_reset'] = \
-                "{0} (<a href='{1}/passwordreset/{2}?userid={3}'>User reset pw link</a>)".format(
+                "{0} (<a href='{1}/passwordreset/{2}?userid={3}'>Lien de réinitialisation du mot de passe</a>)".format(
                     max(pw_reset_data).strftime('%Y/%m/%d %H:%M'),
                     self.portal_url,
                     randomstring,
@@ -218,7 +218,7 @@ class IMemberCredit(interface.Interface):
         defaultFactory=account_balance_default)
 
     credit = schema.Int(
-        title="Crédit le compte de (points)",
+        title="Créditer le compte de (points)",
         default=0)
 
 
@@ -267,7 +267,7 @@ class MemberCreditForm(form.Form):
             if self._member.is_cedes_free():
                 self.description = "Si vous créditez ce membre Free gratuitement, il " \
                     "passera en mode CeDES 100% sans émission de facture et ses crédits " \
-                    "auront une validité de un an"
+                    "auront une validité d'un an"
                 self.actions.get('credit_free').addClass('btn-primary')
             else:
                 self.description = ""
@@ -362,7 +362,7 @@ class MemberCreditForm(form.Form):
         member.set_member_type("CeDES 100%")
         self.portal.plone_utils.addPortalMessage(
             'Le compte de {0} ({1}) a été crédité de {2} points. Le membre est '
-            'maintenant CeDES 100% et ses crédits ont une validité de un an.'.format(
+            "maintenant CeDES 100% et ses crédits ont une validité d'un an.".format(
                 member.getProperty('fullname'), member.getId(), str(data['credit'])))
 
 
@@ -519,7 +519,7 @@ class IFixFailedAccountingSchema(model.Schema):
     file = NamedFile(
         title=_(u'Facture/Note de crédit au format PDF'),
         description=u"Sélectionnez le fichier à envoyer, l'application "
-                    u"détectera le type de fichier (Facture ou Note de Crédit) "
+                    u"détectera le type de fichier (facture ou note de crédit) "
                     u"ainsi que la référence automatiquement")
 
     accounting_mode_validation = schema.Choice(
@@ -535,7 +535,7 @@ class IFixFailedAccountingSchema(model.Schema):
 
     bill_id = schema.TextLine(
         title=u"Référence",
-        description=u"Par défaut, laissez ce champ vide, l'application extrairera "
+        description=u"Par défaut, laissez ce champ vide, l'application extraira "
                     u"la référence depuis le fichier PDF joint",
         required=False)
 
@@ -594,8 +594,8 @@ class FixFailedAccountingForm(AutoExtensibleForm, EditForm):
                 file_accounting_mode = self._extract_accounting_mode_from_pdf(file_data)
             except Exception as exc:
                 api.portal.show_message(
-                    _(u"Error trying to extract accounting_mode from PDF file, "
-                      u"raised error was {0}".format(exc)),
+                    _(u"Impossible d'extraire le type de document du fichier PDF, "
+                      u"l'erreur est {0}").format(exc),
                     request=self.request, type="error")
         else:
             file_accounting_mode = 'NoValidation'
@@ -612,7 +612,7 @@ class FixFailedAccountingForm(AutoExtensibleForm, EditForm):
                 bill_id = self._extract_bill_id_from_pdf(file_data)
             except Exception as exc:
                 api.portal.show_message(
-                    _(u"Error trying to extract bill_id from PDF file, raised error was {0}".format(exc)),
+                    _(u"Impossible d'extraire la référence du fichier PDF, l'erreur est {0}").format(exc),
                     request=self.request, type="error")
         # proceed only if accounting_mode and bill_id are valid
         if file_accounting_mode and bill_id:

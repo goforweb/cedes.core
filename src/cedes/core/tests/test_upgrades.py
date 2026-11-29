@@ -10,6 +10,8 @@ from cedes.core.upgrades import upgrade_to_7
 from cedes.core.upgrades import upgrade_to_8
 from cedes.core.upgrades import upgrade_to_9
 from cedes.core.upgrades import upgrade_to_10
+from cedes.core.upgrades import upgrade_to_11
+from cedes.core.utils import get_intid
 from eea.facetednavigation.criteria.interfaces import ICriteria
 from eea.facetednavigation.interfaces import IDisableSmartFacets
 from eea.facetednavigation.interfaces import IFacetedNavigable
@@ -20,6 +22,7 @@ from plone.app.testing import TEST_USER_ID
 from plone.app.querystring.interfaces import IQuerystringRegistryReader
 from plone.base.interfaces.resources import IBundleRegistry
 from plone.registry.interfaces import IRegistry
+from z3c.relationfield.relation import RelationValue
 from zope.component import getUtility
 from zope.interface import directlyProvides
 from zope.interface import noLongerProvides
@@ -188,3 +191,29 @@ class TestUpgrades(unittest.TestCase):
         sortable_indexes = IQuerystringRegistryReader(registry)()['sortable_indexes']
         self.assertIn('cr_date_index', sortable_indexes)
         self.assertIn('cr_first_classification_date_index', sortable_indexes)
+
+    def test_upgrade_to_11(self):
+        old_behavior = 'collective.dexteritytextindexer.behavior.IDexterityTextIndexer'
+        # sites were installed with the collective.dexteritytextindexer behavior
+        portal_types = self.portal.portal_types
+        for fti in portal_types.objectValues('Dexterity FTI'):
+            fti.manage_changeProperties(behaviors=[
+                old_behavior if behavior == 'plone.textindexer' else behavior
+                for behavior in fti.behaviors])
+        theme = api.content.create(container=self.portal['plan'], type='Theme', id='theme',
+                                   title='Macroéconomie')
+        api.content.create(container=self.portal, type='ArticleGratuit', id='article',
+                           title='Mon article', cr_author='Jean Lauteur',
+                           cr_classification=[RelationValue(get_intid(theme))])
+        catalog = self.portal.portal_catalog
+        # searchable fields and associated themes were not in SearchableText
+        self.assertFalse(catalog(SearchableText='Lauteur'))
+        self.assertFalse(catalog(SearchableText='Macroéconomie', portal_type='ArticleGratuit'))
+
+        upgrade_to_11(self.portal.portal_setup)
+        self.assertIn('plone.textindexer', portal_types['ArticleGratuit'].behaviors)
+        self.assertNotIn(old_behavior, portal_types['ArticleGratuit'].behaviors)
+        self.assertEqual([brain.getId for brain in catalog(SearchableText='Lauteur')], ['article'])
+        self.assertEqual(
+            [brain.getId for brain in catalog(SearchableText='Macroéconomie', portal_type='ArticleGratuit')],
+            ['article'])

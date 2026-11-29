@@ -27,7 +27,7 @@
   <element value="plone.app.lockingbehavior.behaviors.ILocking" />
   <element value="plone.app.dexterity.behaviors.metadata.IDublinCore"/>
   <element value="plone.excludefromnavigation" />
-  <element value="collective.dexteritytextindexer.behavior.IDexterityTextIndexer" />
+  <element value="plone.textindexer" />
  </property>
  <property name="model_file"></property>
  <property name="schema"></property>

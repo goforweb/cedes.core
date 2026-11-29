@@ -7,8 +7,6 @@
 
     <i18n:registerTranslations directory="locales" />
 
-    <!--include zcml:condition="installed collective.dexteritytextindexer"
-                package="collective.dexteritytextindexer" /-->
     <include package="Products.CMFCore" file="permissions.zcml" />
 
     <!--include package="ftw.referencewidget" /-->
@@ -51,12 +49,12 @@
     <adapter name="user_ratings"
              factory=".indexes.user_ratings" />
 
-    <!-- collective.dexteritytextindexer RichText converter -->
+    <!-- plone.textindexer behavior (SearchableText) RichText converter -->
     <adapter
         zcml:condition="installed plone.app.textfield"
         factory="cedes.core.indexes.ResourceRichTextIndexFieldConverter" />
 
-    <!-- collective.dexteritytextindexer extender -->
+    <!-- plone.textindexer behavior (SearchableText) extender -->
     <adapter factory="cedes.core.indexes.ResourceSearchableTextExtender"
              name="ResourceSearchableTextExtender" />
 

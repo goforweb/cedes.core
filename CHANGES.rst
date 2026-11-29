@@ -86,6 +86,12 @@ Changelog
 - Numbering of sub points in the PDF of a `DossierStructure` is the one of its table
   of contents (`@@html-toc`), it ignored private points and `start_numbering_at`.
   [gbastien]
+- Fixed "Error resolving behavior collective.dexteritytextindexer.behavior.IDexterityTextIndexer":
+  the behavior is `plone.textindexer` of `plone.app.dexterity` in Plone 6, it was not
+  found so the full text search ignored searchable fields (author, periodical, text,
+  comment) and associated themes. Upgrade step to 11 renames the behavior and reindexes
+  `SearchableText`.
+  [gbastien]
 - Display the faceted filters on the plan root (`PlanClassement`) so a search may be
   done from the plan: imported plan used smart facets that only display filters with
   paginated results. Upgrade step to 8 disables smart facets on `PlanClassement`.

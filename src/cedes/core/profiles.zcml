@@ -95,4 +95,13 @@
       profile="cedes.core:default"
       />
 
+  <genericsetup:upgradeStep
+      title="Upgrade cedes.core to 11"
+      description="Rename collective.dexteritytextindexer behavior to plone.textindexer, reindex SearchableText."
+      source="10"
+      destination="11"
+      handler=".upgrades.upgrade_to_11"
+      profile="cedes.core:default"
+      />
+
 </configure>

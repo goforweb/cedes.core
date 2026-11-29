@@ -6,6 +6,8 @@ from copy import deepcopy
 from eea.facetednavigation.criteria.interfaces import ICriteria
 from eea.facetednavigation.interfaces import IDisableSmartFacets
 from plone import api
+from plone.app.upgrade.v60.betas import rename_dexteritytextindexer_behavior
+from plone.dexterity.schema import SCHEMA_CACHE
 from plone.registry.interfaces import IRegistry
 from zope.component import getUtility
 from zope.interface import alsoProvides
@@ -137,3 +139,27 @@ def upgrade_to_10(context):
        EmailContent title "Email" was translated as "Adresse courriel" (plone domain)."""
     context.runImportStepFromProfile('profile-cedes.core:default', 'plone.app.registry')
     api.portal.get_tool('portal_types')['EmailContent'].i18n_domain = 'cedes.core'
+
+
+def upgrade_to_11(context):
+    """collective.dexteritytextindexer behavior is plone.textindexer in Plone 6,
+       the behavior was not found: SearchableText ignored searchable fields and
+       associated themes, it is reindexed for types that had the behavior."""
+    old_behaviors = {
+        'collective.dexteritytextindexer',
+        'collective.dexteritytextindexer.behavior.IDexterityTextIndexer',
+    }
+    portal_types = api.portal.get_tool('portal_types')
+    ftis = [fti for fti in portal_types.objectValues('Dexterity FTI')
+            if old_behaviors.intersection(fti.behaviors)]
+    rename_dexteritytextindexer_behavior(context)
+    # behaviors are cached until the FTI is committed, needed now to reindex
+    for fti in ftis:
+        SCHEMA_CACHE.invalidate(fti)
+    type_ids = [fti.getId() for fti in ftis]
+    catalog = api.portal.get_tool('portal_catalog')
+    brains = catalog.unrestrictedSearchResults(portal_type=type_ids)
+    for brain in brains:
+        brain._unrestrictedGetObject().reindexObject(idxs=['SearchableText'])
+    logger.info('Renamed text indexer behavior of %s, reindexed SearchableText of %d elements.',
+                ', '.join(type_ids), len(brains))

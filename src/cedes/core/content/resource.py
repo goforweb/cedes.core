@@ -11,6 +11,7 @@ from cedes.core.interfaces import ICeDESLoveThumbsDontYou
 from cedes.core.utils import get_intid
 from cedes.core.utils import get_relations
 from plone import api
+from plone.app.dexterity.textindexer.directives import searchable
 from plone.app.z3cform.widget import RelatedItemsFieldWidget
 from plone.autoform import directives
 from plone.supermodel import model
@@ -22,12 +23,6 @@ from zope.event import notify
 from zope.globalrequest import getRequest
 from zope.interface import implementer
 from zope.lifecycleevent import ObjectModifiedEvent
-
-
-try:
-    from plone.app.dexterity.textindexer.directives import searchable
-except ImportError:
-    from collective.dexteritytextindexer.directives import searchable
 
 
 class IResource(model.Schema):

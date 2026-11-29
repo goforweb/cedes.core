@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 
 from cedes.core.memberdata import check_email_unicity
+from cedes.core.memberdata import check_tva_number
 from cedes.core.testing import CEDES_CORE_INTEGRATION_TESTING
 from plone import api
 from plone.app.testing import login
@@ -31,6 +32,16 @@ class TestMemberdata(unittest.TestCase):
         # some domains may be used by several accounts
         api.user.create(email='prof@unamur.be', username='prof')
         self.assertFalse(check_email_unicity('prof@unamur.be'))
+
+    def test_check_tva_number(self):
+        # a Belgian number is checked with its check digit
+        self.assertTrue(check_tva_number('BE0888923935'))
+        self.assertFalse(check_tva_number('BE0888923936'))
+        self.assertTrue(check_tva_number('FR12345678901'))
+        self.assertFalse(check_tva_number('FR123'))
+        # countries without validator are accepted
+        self.assertTrue(check_tva_number('CH123'))
+        self.assertFalse(check_tva_number('BE08889239350000000'))
 
 
 class TestICeDESUserDataSchema(unittest.TestCase):

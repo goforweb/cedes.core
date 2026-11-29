@@ -213,8 +213,8 @@ class BelgaPressView(BrowserView):
         # remove last tag if it is the author
         lastp = children[-1]
         # article_author has been capitalized so compare lowers
-        if lastp.tag == 'p' and (lastp.text and
-                                 lastp.text.lower().strip() == article_xml.findtext('article_author').lower()):
+        if lastp.tag == 'p' and lastp.text and \
+           lastp.text.lower().strip() == article_xml.findtext('article_author').lower():
             lastp.getparent().remove(lastp)
 
         # find subtitles, if text's length is < 50 characters, we consider it is a subtitle
@@ -471,8 +471,8 @@ class XmlToPloneView(BrowserView):
 
             res.append({
                 'article_id': articleId,
-                'article_title': article.findtext('article_title') and
-                article.findtext('article_title') or (article_title and '=! %s !=' % article_title or ''),
+                'article_title': article.findtext('article_title') or (
+                    article_title and '=! %s !=' % article_title or ''),
                 'article_pubid': article.findtext('article_pubid'),
                 'article_publication': article.findtext('article_publication'),
                 'article_words': article.findtext('article_words'),

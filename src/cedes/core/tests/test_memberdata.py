@@ -3,6 +3,7 @@
 from cedes.core.memberdata import check_email_unicity
 from cedes.core.memberdata import check_tva_number
 from cedes.core.testing import CEDES_CORE_INTEGRATION_TESTING
+from DateTime import DateTime
 from plone import api
 from plone.app.testing import login
 from plone.app.testing import setRoles
@@ -42,6 +43,42 @@ class TestMemberdata(unittest.TestCase):
         # countries without validator are accepted
         self.assertTrue(check_tva_number('CH123'))
         self.assertFalse(check_tva_number('BE08889239350000000'))
+
+
+class TestCedesMemberData(unittest.TestCase):
+
+    layer = CEDES_CORE_INTEGRATION_TESTING
+
+    def setUp(self):
+        portal = self.layer['portal']
+        setRoles(portal, TEST_USER_ID, ['Manager'])
+        api.user.create(email='full@example.com', username='full', properties={'member_type': 'CeDES 100%'})
+        self.member = api.user.get(username='full')
+
+    def test_add_bill(self):
+        self.member.add_bill('F-1', price=3000, mode='F', date=DateTime('2026/01/01'))
+        self.member.add_bill('N-1', price=-3000, mode='N', date=DateTime('2026/02/01'),
+                             payment_date=DateTime('2026/02/02'))
+        self.assertEqual(
+            self.member.get_account_bills(),
+            ({'bill_id': 'F-1', 'price': 3000, 'mode': 'F', 'date': DateTime('2026/01/01'), 'payment_date': None},
+             {'bill_id': 'N-1', 'price': -3000, 'mode': 'N', 'date': DateTime('2026/02/01'),
+              'payment_date': DateTime('2026/02/02')}))
+        self.assertTrue(self.member.getProperty('has_bill_waiting_payment'))
+
+    def test_add_transaction(self):
+        self.member.set_account_balance(30)
+        # an article is paid once, then it may be viewed
+        self.member.add_transaction('article-uid', 1)
+        self.member.add_transaction('article-uid', 1)
+        self.assertEqual(self.member.get_account_balance(), 29)
+        self.assertTrue(self.member.check_viewable('article-uid'))
+        # the PDF of a structured folder is paid each time
+        self.member.add_transaction('dossier-uid', 3, is_dossier_structure=True)
+        self.member.add_transaction('dossier-uid', 3, is_dossier_structure=True)
+        self.assertEqual(self.member.get_account_balance(), 23)
+        self.assertEqual([(uid, price) for uid, price, date in self.member.get_account_transactions()],
+                         [('article-uid', 1), ('dossier-uid', 3), ('dossier-uid', 3)])
 
 
 class TestICeDESUserDataSchema(unittest.TestCase):

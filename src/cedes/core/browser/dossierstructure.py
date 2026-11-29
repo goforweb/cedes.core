@@ -57,7 +57,7 @@ class DossierStructurePDF(BrowserView):
 
     def get_links_explicit(self, html):
         href = html.group(1)
-        link = [href[i: i+80] for i in range(0, len(href), 80)]
+        link = [href[i: i + 80] for i in range(0, len(href), 80)]
         content = html.group(2)
         return content + '<pdf:keeptogether> <a style="font-family:Courier New" href="' + \
             href + '"><br/>' + '<br/>'.join(link) + '<br/></a></pdf:keeptogether>'
@@ -81,7 +81,7 @@ class DossierStructurePDF(BrowserView):
 
     def clean_linkforpdf(self, url):
         """ """
-        url = [url[i: i+80] for i in range(0, len(url), 80)]
+        url = [url[i: i + 80] for i in range(0, len(url), 80)]
         return '<br/>'.join(url)
 
 

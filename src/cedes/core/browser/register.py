@@ -1,6 +1,5 @@
 # -*- coding: utf-8 -*-
 
-from AccessControl import Unauthorized
 from cedes.core.memberdata import ICeDESUserDataSchema
 from cedes.core.utils import add_page_message
 from plone import api

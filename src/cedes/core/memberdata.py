@@ -84,7 +84,7 @@ def check_tva_number(full_tva_num):
     # Returns true if we dont have validator for this country
     country = full_tva_num[0:2]
     country_check = european_vat.get(country)
-    if not(country_check):
+    if not country_check:
         return True
 
     # checks vat according to regexpr
@@ -471,13 +471,12 @@ class CedesMemberData(MemberData):
     def add_bill(self, bill_id, price=3000, mode='F', date=None, payment_date=None):
         """ """
         date = date or DateTime()
-        self.set_account_bills(
-            self.get_account_bills() +
-            ({'bill_id': bill_id,
-              'price': price,
-              'mode': mode,
-              'date': date,
-              'payment_date': payment_date},))
+        bill = {'bill_id': bill_id,
+                'price': price,
+                'mode': mode,
+                'date': date,
+                'payment_date': payment_date}
+        self.set_account_bills(self.get_account_bills() + (bill, ))
         self.set_has_bill_waiting_payment(True)
 
     def add_transaction(self, article_uid, article_price=1, is_dossier_structure=False):
@@ -495,9 +494,8 @@ class CedesMemberData(MemberData):
             # we do not store a DateTime in the account_transactions or it makes
             # mutable_properties become very slow, storing a python datetime is a bit
             # better, but finally storing the directly correct format is correct as well
-            self.set_account_transactions(
-                self.get_account_transactions() +
-                ((article_uid, article_price, datetime.now()), ))
+            account_transaction = (article_uid, article_price, datetime.now())
+            self.set_account_transactions(self.get_account_transactions() + (account_transaction, ))
         return None
 
     def validate_payment(self, now=None):

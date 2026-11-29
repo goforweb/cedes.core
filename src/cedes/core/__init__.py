@@ -19,7 +19,8 @@ locales._locales["fr", None, None] = LocaleFactory(
     os.path.join(os.path.dirname(__file__), "fr_patched.xml")
 )()
 
-from cedes.core import monkey
+# patches need the logger above
+from cedes.core import monkey  # noqa: E402,F401
 
 
 def initialize(context):

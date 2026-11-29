@@ -52,15 +52,14 @@ def extractCriteriaFromRequest(criteria):
                 value = value[0]
             criteria[new_key] = value
             del criteria[key]
-    # manage dates
+    # manage dates: search from the date to now, or before the date when the
+    # "<date>_negative" checkbox is checked (it is no criterion by itself)
+    negated = {key[:-len('_negative')] for key in list(criteria)
+               if key.endswith('_negative') and criteria.pop(key)}
     for key in criteria:
         if key.endswith('_time'):
-            # search from 2000/01/01 to value
-            if key + '_reverse' in criteria:
-                criteria[key] = (DateTime('1999/01/01'), DateTime(criteria[key]))
-            else:
-                # search from value to now
-                criteria[key] = (DateTime(criteria[key]), DateTime())
+            date = DateTime(criteria[key])
+            criteria[key] = (DateTime('1999/01/01'), date) if key in negated else (date, DateTime())
     return criteria
 
 
@@ -75,7 +74,6 @@ ZODBMutablePropertyProvider.__old__testMemberData = ZODBMutablePropertyProvider.
 def testMemberData(self, memberdata, criteria, exact_match=False):
     """Test if a memberdata matches the search criteria.
     """
-    from DateTime import DateTime
     for (key, value) in criteria.items():
         testvalue = memberdata.get(key, None)
         if testvalue is None:
@@ -92,13 +90,11 @@ def testMemberData(self, memberdata, criteria, exact_match=False):
         else:
             try:
                 # begin changes by cedes.core
+                # dates are searched in a range (see extractCriteriaFromRequest)
                 if isinstance(testvalue, DateTime) and isinstance(value, tuple):
-                    # if we also have a key that is current key + _negative
-                    # then it means we want values not in the values
-                    if key + '_negative' in criteria.keys():
-                        return testvalue < value[0] or testvalue > value[1]
-                    else:
-                        return testvalue > value[0] and testvalue < value[1]
+                    if not value[0] < testvalue < value[1]:
+                        return False
+                    continue
                 # end changes by cedes.core
                 if value not in testvalue:
                     return False

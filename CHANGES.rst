@@ -164,6 +164,11 @@ Changelog
 - The "Période (Du/Au)" faceted filter is titled "Période" (`faceted_conf/plan.xml`),
   upgrade step to 17 renames it on existing `PlanClassement`.
   [gbastien]
+- Fixed `@@member-search` on the last login date: the criteria after the date
+  ("Newsletter?", failed accounting...) were ignored, and "Last login time negative?"
+  only worked by chance. It is no criterion by itself, the date range is computed
+  once: from the date to now, or before the date.
+  [gbastien]
 - Display the faceted filters on the plan root (`PlanClassement`) so a search may be
   done from the plan: imported plan used smart facets that only display filters with
   paginated results. Upgrade step to 8 disables smart facets on `PlanClassement`.

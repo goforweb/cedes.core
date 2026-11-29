@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 
 from cedes.core.testing import CEDES_CORE_INTEGRATION_TESTING
+from DateTime import DateTime
 from plone import api
 from plone.app.testing import setRoles
 from plone.app.testing import TEST_USER_ID
@@ -88,6 +89,24 @@ class TestCeDESMemberSearchForm(unittest.TestCase):
         for member_type in (['--NOVALUE--'], ['']):
             form = self._search(member_type=member_type)
             self.assertEqual(sorted(result['login'] for result in form.results), all_logins)
+        # last login since a date, or not since a date ("negative")
+        for username, last_login in (('free', '2026/11/01'), ('free2', '2025/01/01'), ('full', '2026/11/10')):
+            api.user.get(username=username).setMemberProperties({'last_login_time': DateTime(last_login)})
+        form = self._search(last_login_time='2026-06-01')
+        self.assertEqual(sorted(result['login'] for result in form.results), ['free', 'full'])
+        form = self._search(last_login_time='2026-06-01', last_login_time_negative=['selected'])
+        logins = [result['login'] for result in form.results]
+        self.assertIn('free2', logins)
+        self.assertNotIn('free', logins)
+        self.assertNotIn('full', logins)
+        # criteria after the date are applied too
+        api.user.get(username='full').setMemberProperties({'newsletter': False})
+        form = self._search(last_login_time='2026-06-01', newsletter='false')
+        self.assertEqual([result['login'] for result in form.results], ['full'])
+        form = self._search(member_type=['CeDES Free'], last_login_time='2026-06-01',
+                            last_login_time_negative=['selected'], newsletter='true')
+        # free3 never logged in
+        self.assertEqual(sorted(result['login'] for result in form.results), ['free2', 'free3'])
 
     def test_handleApply(self):
         form = self._search(member_type=['CeDES 100%'])

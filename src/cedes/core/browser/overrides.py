@@ -110,7 +110,7 @@ class CeDESInlineValidationView(InlineValidationView):
 
 
 class TitleView(BrowserView):
-    """Title of resources, structured folders and their points, with the image of their type."""
+    """Title of resources, structured folders, their points and e-mails, with the image of their type."""
 
     def __init__(self, context, request):
         self.context = context

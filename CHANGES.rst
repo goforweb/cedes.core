@@ -176,6 +176,8 @@ Changelog
   `object_provides` (interfaces moved to `plone.base`, `plone.app.discussion` and
   `plone.app.dexterity.textindexer`) and the `Type` of Themes ("Thème").
   [gbastien]
+- The title of an `EmailContent` shows the image of its type, like resources.
+  [gbastien]
 - Display the faceted filters on the plan root (`PlanClassement`) so a search may be
   done from the plan: imported plan used smart facets that only display filters with
   paginated results. Upgrade step to 8 disables smart facets on `PlanClassement`.

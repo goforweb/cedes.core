@@ -54,3 +54,19 @@ class TestSequenceApprentissageView(unittest.TestCase):
         html = getMultiAdapter((sequence, request), name='view')()
         link = re.search(r'solde de points créditeur \(voir <a href="([^"]*)">"Mon compte"</a>\)', html)
         self.assertEqual(link.group(1), portal.absolute_url() + '/@@my-account')
+
+
+class TestEmailContentView(unittest.TestCase):
+
+    layer = CEDES_CORE_INTEGRATION_TESTING
+
+    def test___call__(self):
+        portal = self.layer['portal']
+        request = self.layer['request']
+        _setup_members(portal, request)
+        email = api.content.create(container=portal, type='EmailContent', id='email', title='Mon e-mail')
+        html = getMultiAdapter((email, request), name='view')()
+        # the title is displayed with the image of the type, like resources
+        self.assertEqual(len(re.findall(r'<h1[ >]', html)), 1)
+        self.assertRegex(html, r'<h1 class="documentFirstHeading">\s*<img class="image-left"\s+'
+                               r'src="[^"]*/big-emailcontent\.gif"[^>]*/>\s*Mon e-mail\s*</h1>')

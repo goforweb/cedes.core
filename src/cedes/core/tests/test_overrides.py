@@ -60,9 +60,9 @@ class TestTitleView(unittest.TestCase):
         # apply the cedes.core browser layer
         notify(BeforeTraverseEvent(portal, request))
         setRoles(portal, TEST_USER_ID, ['Manager'])
-        # the type image is the first element of the title of resources and structured folders
+        # the type image is the first element of the title of resources, structured folders and e-mails
         for portal_type in ('ArticleGratuit', 'ArticlePayant', 'Audio', 'Bibliographie', 'SequenceApprentissage',
-                            'SiteInternet', 'Statistiques', 'Video', 'DossierStructure'):
+                            'SiteInternet', 'Statistiques', 'Video', 'DossierStructure', 'EmailContent'):
             obj = api.content.create(container=portal, type=portal_type, id=portal_type.lower(),
                                      title='Mon ' + portal_type)
             html = getMultiAdapter((obj, request), name='title')()
@@ -72,7 +72,8 @@ class TestTitleView(unittest.TestCase):
                 .format(portal_type.lower()))
             self.assertRegex(html, r'Mon {0}\s*</h1>'.format(portal_type))
         # the title of a Point is numbered in its structured folder
-        point = api.content.create(container=obj, type='Point', id='point', title='Mon Point')
+        point = api.content.create(container=portal['dossierstructure'], type='Point', id='point',
+                                   title='Mon Point')
         html = getMultiAdapter((point, request), name='title')()
         self.assertRegex(
             html, r'^<h1 class="documentFirstHeading">\s*<img class="image-left"\s+src="[^"]*/\+\+plone\+\+cedes\.core/big-point\.gif"')

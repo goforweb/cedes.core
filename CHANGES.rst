@@ -122,6 +122,9 @@ Changelog
   Other criteria (member type, email, ...) are applied to members searched by login:
   `source_users` searches the login only and ignores them.
   [gbastien]
+- Fixed a stray quote in the `tal:define` of the bill waiting payment warning of
+  `member_account_details.pt`.
+  [gbastien]
 - Display the faceted filters on the plan root (`PlanClassement`) so a search may be
   done from the plan: imported plan used smart facets that only display filters with
   paginated results. Upgrade step to 8 disables smart facets on `PlanClassement`.

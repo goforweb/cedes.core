@@ -1,0 +1,18 @@
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:metal="http://xml.zope.org/namespaces/metal"
+      xmlns:tal="http://xml.zope.org/namespaces/tal"
+      metal:use-macro="context/main_template/macros/master">
+<body>
+
+<metal:main fill-slot="main">
+
+  <h1 class="documentFirstHeading">Nouveautés</h1>
+
+  <tal:block define="common_result_listing context/@@common-result-listing/index;">
+    <tal:content replace="structure common_result_listing" />
+  </tal:block>
+
+</metal:main>
+
+</body>
+</html>

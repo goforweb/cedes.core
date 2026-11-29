@@ -133,6 +133,11 @@ Changelog
   `contenttype-` class (`getIcon` is no image in Plone 6), the paying article warning
   of CeDES 100% members was the CeDES Free one. Upgrade step to 15.
   [gbastien]
+- `recently_modified` ("Toutes les nouveautés" of the portlet) lists the 20 latest
+  classified resources for members, like in `Products.cedes`, instead of the Plone page
+  of modified elements. The `recently_modified` search of `common-result-listing`
+  called `getLatestEntries` that no longer exists.
+  [gbastien]
 - Display the faceted filters on the plan root (`PlanClassement`) so a search may be
   done from the plan: imported plan used smart facets that only display filters with
   paginated results. Upgrade step to 8 disables smart facets on `PlanClassement`.

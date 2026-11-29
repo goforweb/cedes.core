@@ -4,6 +4,7 @@ from AccessControl import Unauthorized
 from Acquisition import aq_inner
 from cedes.core.cache import get_cachekey_volatile
 from cedes.core.config import CEDES_RESOURCE_TYPES
+from cedes.core.utils import get_latest_entries
 from cedes.core.utils import send_mail
 from DateTime import DateTime
 from plone import api
@@ -70,7 +71,7 @@ class CommonResultListingView(BrowserView):
                 return paths.index(item.getPath())
             result = sorted(brains, key=getKey)
         elif search_for == 'recently_modified':
-            result = self.context.getLatestEntries(sort_limit=20)
+            result = get_latest_entries(sort_limit=20)
         elif search_for == 'folder_listing':
             result = api.content.find(
                 self.context,
@@ -123,6 +124,16 @@ class CommonResultListingView(BrowserView):
 
     def update_content(self):
         return self.context.restrictedTraverse('@@common-result-listing').index()
+
+
+class RecentlyModifiedView(BrowserView):
+    """Nouveautés (link of the portlet): latest classified resources for members,
+       replaces Plone recently_modified like in Products.cedes."""
+
+    def __call__(self):
+        if api.user.is_anonymous():
+            raise Unauthorized
+        return self.index()
 
 
 class ContextCatalogSiteMap(CatalogSiteMap):

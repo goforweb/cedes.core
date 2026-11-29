@@ -168,6 +168,15 @@
         template="templates/video_view.pt"
         permission="zope2.View" />
 
+    <!-- Nouveautés: latest classified resources (common-result-listing), like in Products.cedes -->
+    <browser:page
+        for="*"
+        class="cedes.core.browser.views.RecentlyModifiedView"
+        name="recently_modified"
+        template="templates/recently_modified.pt"
+        layer="cedes.core.interfaces.ICedesCoreLayer"
+        permission="zope2.View" />
+
     <!-- The view rendering common-result-listing -->
     <browser:page
         for="*"

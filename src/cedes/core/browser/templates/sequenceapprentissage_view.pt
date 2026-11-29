@@ -34,7 +34,7 @@
               <tal:icon tal:define="icons nocall: context/@@iconresolver"
                         tal:replace="structure python:icons.tag('plone-statusmessage-warning', tag_alt='', tag_class='statusmessage-icon mb-1 me-2')" />
               <strong>Avertissement</strong>
-              <span>L'accès aux séquences d'apprentissage est conditionné par un solde de points créditeur (voir <a tal:attributes="href string:${portal_url}/@my-account">"Mon compte"</a>).<br />
+              <span>L'accès aux séquences d'apprentissage est conditionné par un solde de points créditeur (voir <a tal:attributes="href string:${portal_url}/@@my-account">"Mon compte"</a>).<br />
               Pour recevoir des crédits:<br />
   a) veuillez renouveler votre abonnement et/ou honorer la facture qui vous sera (ou a été) envoyée par e-mail (vérifiez également votre courrier indésirable) OU<br />
   b) gagnez des points en collaborant avec le CeDES (informez le CeDES de la pertinence d'une ressource du site à la suite de sa validation en classe ou de l'existence d'un lien brisé, partagez une ressource intéressante, ....). Saisissez la zone commentaire disponible au bas de chaque ressource ou utilisez le formulaire mis à votre disposition sous "Contact" en haut à droite de l'écran.</span>

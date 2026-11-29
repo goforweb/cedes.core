@@ -34,7 +34,7 @@
               <strong>Avertissement</strong>
               <span>Vous devez &ecirc;tre membre CeDES 100% pour pouvoir consulter les articles
               payants ou les s&eacute;quences d'apprentissage.
-              Allez dans <a tal:attributes="href string:${portal_url}/@my-account">
+              Allez dans <a tal:attributes="href string:${portal_url}/@@my-account">
               "Mon compte"</a> pour modifier votre abonnement.</span>
             </div>
           </tal:free>

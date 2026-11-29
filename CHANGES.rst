@@ -169,6 +169,9 @@ Changelog
   only worked by chance. It is no criterion by itself, the date range is computed
   once: from the date to now, or before the date.
   [gbastien]
+- Fixed the "Mon compte" links of the `ArticlePayant` and `SequenceApprentissage`
+  views (`@my-account` was not found, the view is `@@my-account`).
+  [gbastien]
 - Display the faceted filters on the plan root (`PlanClassement`) so a search may be
   done from the plan: imported plan used smart facets that only display filters with
   paginated results. Upgrade step to 8 disables smart facets on `PlanClassement`.

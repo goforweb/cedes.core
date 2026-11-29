@@ -70,6 +70,13 @@ class TestCeDESMemberSearchForm(unittest.TestCase):
         completed = [result for result in form.results if 'expiration_date' in result]
         self.assertEqual(len(completed), 2)
         self.assertNotIn('expiration_date', form.results[0])
+        # no member type ("Tous", or empty in links back to the search) finds every
+        # member, also imported members without stored member_type
+        all_logins = sorted(user.getUserName() for user in api.user.get_users())
+        self.assertIn('imported', all_logins)
+        for member_type in (['--NOVALUE--'], ['']):
+            form = self._search(member_type=member_type)
+            self.assertEqual(sorted(result['login'] for result in form.results), all_logins)
 
     def test_handleApply(self):
         form = self._search(member_type=['CeDES 100%'])
@@ -82,3 +89,13 @@ class TestCeDESMemberSearchForm(unittest.TestCase):
         self.assertTrue(form.submitted)
         html = form.render()
         self.assertRegex(html, r'>imported</span></a>\s*</td>\s*<td></td>')
+
+    def test_updateWidgets(self):
+        # member type is not required, "Tous" (no value) is selected by default
+        form = self._search()
+        widget = form.groups[0].widgets['member_type']
+        self.assertFalse(widget.required)
+        self.assertEqual(widget.items[0]['content'], 'Tous')
+        self.assertEqual(widget.items[0]['value'], '--NOVALUE--')
+        self.assertTrue(widget.items[0]['selected'])
+        self.assertEqual([item['value'] for item in widget.items[1:]], ['CeDES Free', 'CeDES 100%'])

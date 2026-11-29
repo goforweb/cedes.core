@@ -371,6 +371,10 @@
         class=".membersearch.CeDESMemberSearchForm"
         layer="cedes.core.interfaces.ICedesCoreLayer"
         permission="cmf.ListPortalMembers" />
+    <!-- member search: no member type is "Tous" -->
+    <adapter
+        factory=".membersearch.MemberTypeNoValueMessage"
+        name="noValueMessage" />
     <browser:page
         name="register"
         for="plone.app.layout.navigation.interfaces.INavigationRoot"

@@ -17,6 +17,8 @@ from Products.PlonePAS.plugins.property import ZODBMutablePropertyProvider
 from Products.PlonePAS.utils import safe_unicode
 from z3c.form import button
 from z3c.form.browser.radio import RadioFieldWidget
+from z3c.form.widget import SequenceWidget
+from z3c.form.widget import StaticWidgetAttribute
 from zope import schema
 from zope.component import getMultiAdapter
 
@@ -33,7 +35,8 @@ def extractCriteriaFromRequest(criteria):
             del criteria[key]
 
     for (key, value) in list(criteria.items()):
-        if not value:
+        # an empty select ("Tous" or empty in links) is no criterion
+        if not value or value in ([''], [SequenceWidget.noValueToken]):
             del criteria[key]
         else:
             new_key = key.replace('form.widgets.', '')
@@ -138,11 +141,11 @@ class ICeDESMemberSearchSchema(IMemberSearchSchema):
         required=False,
     )
 
+    # no member type ("Tous") searches every member
     member_type = schema.Choice(
         title=_(u'title_member_type', default=u'Member type'),
-        values=["", "CeDES Free", "CeDES 100%"],
-        default='',
-        required=True)
+        values=["CeDES Free", "CeDES 100%"],
+        required=False)
     school_name = schema.TextLine(
         title=_(u'title_school_name', default=u'School name'),
         required=False)
@@ -178,6 +181,10 @@ class ICeDESMemberSearchSchema(IMemberSearchSchema):
     newsletter = schema.Bool(
         title=_(u'title_search_newsletter', default=u'Newsletter?'),
         required=False)
+
+
+MemberTypeNoValueMessage = StaticWidgetAttribute(
+    'Tous', field=ICeDESMemberSearchSchema['member_type'])
 
 
 class CeDESMemberSearchForm(MemberSearchForm):

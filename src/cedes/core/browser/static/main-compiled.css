@@ -127,7 +127,7 @@ div.faceted_loading {
 #faceted-form .faceted-widget legend {
     font-size: 1.125rem;
 }
-/* space between start and end dates of date range filters ("Période (Du/Au)", ...) */
+/* space between start and end dates of date range filters ("Période", ...) */
 #faceted-form .faceted-daterange-widget-form {
     column-gap: 0.5em;
 }

@@ -16,6 +16,7 @@ from cedes.core.upgrades import upgrade_to_13
 from cedes.core.upgrades import upgrade_to_14
 from cedes.core.upgrades import upgrade_to_15
 from cedes.core.upgrades import upgrade_to_16
+from cedes.core.upgrades import upgrade_to_17
 from cedes.core.utils import get_intid
 from eea.facetednavigation.criteria.interfaces import ICriteria
 from eea.facetednavigation.interfaces import IDisableSmartFacets
@@ -324,3 +325,15 @@ class TestUpgrades(unittest.TestCase):
 
         upgrade_to_16(self.portal.portal_setup)
         self.assertEqual([rel.to_object for rel in point.get_cf_resources()], [article])
+
+    def test_upgrade_to_17(self):
+        plan = self.portal['plan']
+        theme = api.content.create(container=plan, type='Theme', id='theme', title='Theme')
+        # sites installed before titled the date range filter "Période (Du/Au)"
+        ICriteria(plan).get('c6').update(title='Période (Du/Au)')
+
+        upgrade_to_17(self.portal.portal_setup)
+        self.assertEqual(ICriteria(plan).get('c6').get('title'), 'Période')
+        # Themes display the criteria of the plan
+        html = theme.restrictedTraverse('facetednavigation_view')()
+        self.assertRegex(html, r'<legend\s*>\s*Période\s*</legend>')

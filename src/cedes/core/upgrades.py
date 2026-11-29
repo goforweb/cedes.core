@@ -223,3 +223,16 @@ def upgrade_to_16(context):
             point.cf_resources = values
             cleaned += 1
     logger.info('Removed None resources of %d Points.', cleaned)
+
+
+def upgrade_to_17(context):
+    """The "Période (Du/Au)" faceted filter of PlanClassement is titled "Période"."""
+    catalog = api.portal.get_tool('portal_catalog')
+    for brain in catalog.unrestrictedSearchResults(portal_type='PlanClassement'):
+        criteria = ICriteria(brain._unrestrictedGetObject())
+        for criterion in criteria.values():
+            if criterion.get('title') == 'Période (Du/Au)':
+                criterion.update(title='Période')
+        # criteria are stored in a PersistentList
+        criteria.criteria._p_changed = True
+    logger.info('Renamed "Période (Du/Au)" faceted filter.')

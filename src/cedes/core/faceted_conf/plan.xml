@@ -98,7 +98,7 @@
   </criterion>
   <criterion name="c6">
    <property name="widget">daterange</property>
-   <property name="title">Période (Du/Au)</property>
+   <property name="title">Période</property>
    <property name="index">created</property>
    <property name="position">center</property>
    <property name="section">default</property>

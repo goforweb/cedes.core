@@ -9,6 +9,7 @@ from cedes.core.config import CEDES_RESOURCE_TYPES
 from cedes.core.config import COUNTRIES
 from cedes.core.utils import normalize_searched_text
 from plone import api
+from plone.app.content.browser.vocabulary import PERMISSIONS
 from plone.app.querystring.vocabularies import CatalogVocabularyFactory
 from plone.app.vocabularies.principals import GroupsFactory
 from plone.app.vocabularies.principals import PrincipalsFactory
@@ -104,6 +105,10 @@ class NormalizedCatalogVocabulary(CatalogVocabularyFactory):
 
 
 NormalizedCatalogVocabularyFactory = NormalizedCatalogVocabulary()
+# related items widgets look their vocabulary up on the site, where only vocabularies
+# of PERMISSIONS may be used (else the field is checked on the site and not found)
+PERMISSIONS['cedes.core.vocabularies.normalizedcatalogvocabulary'] = \
+    PERMISSIONS['plone.app.vocabularies.Catalog']
 
 
 # override principals/users/groups vocabularies to add caching

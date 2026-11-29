@@ -49,13 +49,12 @@ class TestNormalizedCatalogVocabulary(unittest.TestCase):
         portal = self.layer['portal']
         request = self.layer['request']
         setRoles(portal, TEST_USER_ID, ['Manager'])
-        dossier = api.content.create(container=portal, type='DossierStructure', id='dossier', title='Dossier')
-        point = api.content.create(container=dossier, type='Point', id='point', title='Point')
         article = api.content.create(container=portal, type='ArticleGratuit', id='article',
                                      title='Entrepreneurs : tordez le cou aux idées reçues')
-        # like the related items widgets selecting resources: vocabulary of the field,
-        # searched text between '*', SearchableText of resources is normalized
-        for context, field in ((point, IPoint['cf_resources']), (article, IResource['related_items'])):
+        # like the related items widgets selecting resources: vocabulary of the field
+        # looked up on the site, searched text between '*', SearchableText of
+        # resources is normalized
+        for field in (IPoint['cf_resources'], IResource['related_items']):
             for text in ('*entrepreneurs*', '*entrepreneur tordez*', '*Entrepreneurs idées*'):
                 request.form = {
                     'name': field.value_type.vocabularyName,
@@ -65,6 +64,6 @@ class TestNormalizedCatalogVocabulary(unittest.TestCase):
                         'i': 'SearchableText',
                         'o': 'plone.app.querystring.operation.string.contains',
                         'v': text}]})}
-                results = json.loads(context.restrictedTraverse('@@getVocabulary')())['results']
+                results = json.loads(portal.restrictedTraverse('@@getVocabulary')())['results']
                 self.assertEqual([result['UID'] for result in results], [article.UID()],
                                  '{0} {1}'.format(field.__name__, text))

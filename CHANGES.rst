@@ -115,6 +115,8 @@ Changelog
   items) normalize the searched text like the faceted search, the
   `cedes.core.vocabularies.normalizedcatalogvocabulary` vocabulary: searching
   "entrepreneurs" finds again "Entrepreneurs ..." (as `Products.cedes` did).
+  Widgets look it up on the site, it is allowed there like `plone.app.vocabularies.Catalog`
+  (`AttributeError: No such field: related_items` when editing a resource).
   [gbastien]
 - Member search: "Type de membre" is not required, its empty value "Tous" searches
   every member (the browser refused to submit the required empty select). An empty

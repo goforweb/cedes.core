@@ -151,6 +151,10 @@ Changelog
   `IDossierStructure` and `IPoint`), with the `documentFirstHeading` class.
   "Table des matières" is a `h2`.
   [gbastien]
+- Fixed changing the e-mail address in `@@personal-information`: every change was
+  refused as "déjà utilisée", `check_email_unicity` was not called. It only finds
+  the exact address, an address containing it is another one.
+  [gbastien]
 - Display the faceted filters on the plan root (`PlanClassement`) so a search may be
   done from the plan: imported plan used smart facets that only display filters with
   paginated results. Upgrade step to 8 disables smart facets on `PlanClassement`.

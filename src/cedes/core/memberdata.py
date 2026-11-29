@@ -34,15 +34,16 @@ def legal_validation_constraint(value):
 
 
 def check_email_unicity(email):
-    """Make sure an e-mail address is only used one time."""
-    email = email.strip()
+    """Is the e-mail address already used by a member?"""
+    email = email.strip().lower()
     # some domains may create several accounts
     BYPASSED_DOMAINS = ['@unamur.be', '@goforweb.be', '@fundp.ac.be']
     for domain in BYPASSED_DOMAINS:
         if domain in email:
             return False
-    mTool = api.portal.get_tool('portal_membership')
-    return bool(mTool.searchForMembers(email=email))
+    # without exact_match, members whose e-mail contains this one are found too
+    acl_users = api.portal.get_tool('acl_users')
+    return bool(acl_users.searchUsers(email=email, exact_match=True))
 
 
 def check_tva_number(full_tva_num):
@@ -226,7 +227,7 @@ class ICeDESUserDataSchema(Interface):
             # editing email, only one may be found (myself) if not changing
             # and none may be found if changing
             current_email = req.get('PUBLISHED').member.getProperty('email')
-            if current_email.strip() != data.email.strip() and check_email_unicity:
+            if current_email.strip() != data.email.strip() and check_email_unicity(data.email):
                 # changing email and reusing an existing one
                 raise WidgetActionExecutionError(
                     'email',

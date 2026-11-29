@@ -125,6 +125,8 @@ Changelog
 - Fixed a stray quote in the `tal:define` of the bill waiting payment warning of
   `member_account_details.pt`.
   [gbastien]
+- Removed an `ipdb` breakpoint left in `Point.set_cf_resources`.
+  [gbastien]
 - Display the faceted filters on the plan root (`PlanClassement`) so a search may be
   done from the plan: imported plan used smart facets that only display filters with
   paginated results. Upgrade step to 8 disables smart facets on `PlanClassement`.

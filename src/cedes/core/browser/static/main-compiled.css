@@ -567,3 +567,8 @@ div.item_level_5 {
 div.item_level_6 {
     padding-left: 10em;
 }
+
+/* "Nouveautés" portlet: the theme displays links of portlet items as blocks, keep "[...]" after the description */
+.portletRecent .card-body > ul > li a.more {
+    display: inline;
+}

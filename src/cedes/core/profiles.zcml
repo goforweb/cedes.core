@@ -131,4 +131,13 @@
       profile="cedes.core:default"
       />
 
+  <genericsetup:upgradeStep
+      title="Upgrade cedes.core to 15"
+      description="Nouveautés portlet type, assigned in the right column of the site."
+      source="14"
+      destination="15"
+      handler=".upgrades.upgrade_to_15"
+      profile="cedes.core:default"
+      />
+
 </configure>

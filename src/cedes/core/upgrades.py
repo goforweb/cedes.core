@@ -202,3 +202,9 @@ def upgrade_to_14(context):
     for brain in brains:
         brain._unrestrictedGetObject().reindexObject(idxs=['SearchableText'])
     logger.info('Reindexed SearchableText of %d resources.', len(brains))
+
+
+def upgrade_to_15(context):
+    """portlet_recent view is the "Nouveautés" portlet (cedes.core.portlets.LatestResources),
+       registered and assigned in the right column of the site, like in Products.cedes."""
+    context.runImportStepFromProfile('profile-cedes.core:default', 'portlets', run_dependencies=False)

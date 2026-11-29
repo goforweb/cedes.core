@@ -1,0 +1,19 @@
+<?xml version="1.0"?>
+<portlets>
+
+  <portlet
+      addview="cedes.core.portlets.LatestResources"
+      title="Nouveautés"
+      description="Dernières ressources classées dans le plan de classement, pour les membres.">
+    <for interface="plone.app.portlets.interfaces.IColumn" />
+  </portlet>
+
+  <!-- right column of the site, like in Products.cedes -->
+  <assignment
+      name="nouveautes"
+      category="context"
+      key="/"
+      manager="plone.rightcolumn"
+      type="cedes.core.portlets.LatestResources" />
+
+</portlets>

@@ -127,6 +127,12 @@ Changelog
   [gbastien]
 - Removed an `ipdb` breakpoint left in `Point.set_cf_resources`.
   [gbastien]
+- The `portlet_recent` view (assigned nowhere) is the "Nouveautés" portlet
+  (`cedes.core.portlets.LatestResources`), registered and assigned in the right column
+  of the site by `portlets.xml` like in `Products.cedes`. Its type image is the
+  `contenttype-` class (`getIcon` is no image in Plone 6), the paying article warning
+  of CeDES 100% members was the CeDES Free one. Upgrade step to 15.
+  [gbastien]
 - Display the faceted filters on the plan root (`PlanClassement`) so a search may be
   done from the plan: imported plan used smart facets that only display filters with
   paginated results. Upgrade step to 8 disables smart facets on `PlanClassement`.

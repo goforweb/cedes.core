@@ -313,12 +313,14 @@
         permission="zope2.View" />
 
     <!-- portlets -->
-    <browser:page
-        for="*"
-        class="cedes.core.browser.portlets.PortletRecent"
-        name="portlet_recent"
-        template="templates/portlet_recent.pt"
-        permission="zope2.View" />
+    <!-- its permissions are used by plone:portlet, cedes.core may be loaded first -->
+    <include package="plone.app.portlets" />
+    <plone:portlet
+        name="cedes.core.portlets.LatestResources"
+        interface=".portlets.ILatestResourcesPortlet"
+        assignment=".portlets.LatestResourcesAssignment"
+        renderer=".portlets.LatestResourcesRenderer"
+        addview=".portlets.LatestResourcesAddForm" />
     <browser:page
         for="*"
         class="cedes.core.browser.portlets.PortletPlan"

@@ -1,0 +1,77 @@
+<div class="portlet card portletRecent"
+     i18n:domain="plone"
+     tal:define="member python: view.member;
+                 is_anon python: view.is_anon;
+                 results python: view.results();">
+
+  <div class="card-header">
+    <a href="#" tal:attributes="href string:${view/portal_url}/recently_modified">Nouveautés</a>
+  </div>
+  <div class="card-body" tal:condition="results">
+    <ul>
+      <li class="portletItem" tal:repeat="obj results">
+        <tal:item define="item_url string:${obj/getURL}/view;
+                          desc obj/Description;
+                          onclick_action string:document.getElementById('apn${repeat/obj/number}').style.display='block';;return false;;">
+          <a href=""
+             tal:attributes="href item_url;
+                             title desc;
+                             onclick python: view.get_on_click(obj, onclick_action);
+                             class python: 'contenttype-' + obj.portal_type.lower();">
+            <tal:title content="python: obj.Title or obj.getId">
+              Title
+            </tal:title>
+          </a>
+          <i tal:define="colophon python: obj.colophon_with_author" tal:condition="colophon">
+            <span tal:replace="structure colophon" />
+          </i>
+          <tal:block condition="python: obj.portal_type == 'SequenceApprentissage'">
+            <br />
+          </tal:block>
+          <i tal:condition="python: obj.portal_type == 'SequenceApprentissage' or not obj.colophon_with_author">
+            <span tal:replace="desc" />
+          </i>
+          <a class="more" tal:attributes="href item_url;
+                                          title desc;
+                                          onclick python: view.get_on_click(obj, onclick_action);">[...]</a>
+
+          <tal:warningMessage condition="python: obj.portal_type in ('ArticlePayant', 'SequenceApprentissage') and not is_anon">
+            <dl style="display:none;"
+                tal:define="viewable python: member.check_viewable(obj.UID);"
+                tal:attributes="id string:apn${repeat/obj/number};
+                                class python: viewable and 'portalMessage info' or 'portalMessage warning';">
+              <dd tal:condition="python: viewable">Votre compte a déjà été débité pour cet article, vous pouvez donc y accéder librement. Cliquez sur "Continuer" pour confirmer.
+                <a href=""
+                   tal:attributes="href item_url;
+                                   title desc;">
+                  Continuer
+                </a>
+              </dd>
+              <dd tal:condition="python: member.check_balance(1) and not viewable"> Vous êtes sur le point de consulter un article payant. Votre compte sera débité de 1 point. Cliquez sur "Continuer" pour confirmer !
+                <a href=""
+                   tal:attributes="href item_url;
+                                   title desc;">
+                  Continuer
+                </a>
+              </dd>
+              <dd tal:condition="python: view.is_cedes_free"> Vous devez être membre CeDES 100% pour pouvoir consulter les articles payants ou les séquences d'apprentissage. Allez dans <a tal:attributes="href string:${view/portal_url}/@@my-account">"Mon compte"</a> pour modifier votre abonnement.</dd>
+              <dd tal:condition="python: not view.is_cedes_free and not member.check_balance(1) and not viewable"> <strong>Solde insuffisant</strong> : Pour recevoir des crédits, veuillez renouveler votre abonnement et/ou honorer la facture qui vous sera (ou a été) envoyée </dd>
+            </dl>
+          </tal:warningMessage>
+        </tal:item>
+      </li>
+    </ul>
+  </div>
+
+  <div class="card-body" tal:condition="not: results">
+    <p class="p-3 mb-0" i18n:translate="box_recent_no_items">No items changed yet.</p>
+  </div>
+
+  <div class="card-footer">
+    <a href="#"
+       class="tile"
+       tal:attributes="href string:${view/portal_url}/recently_modified">
+      Toutes les nouveautés…
+    </a>
+  </div>
+</div>

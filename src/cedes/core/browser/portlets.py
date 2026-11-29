@@ -2,45 +2,63 @@
 
 from cedes.core import utils
 from plone import api
+from plone.app.portlets.portlets import base
 from plone.app.portlets.portlets.navigation import Renderer as NavigationRenderer
 from plone.app.portlets.portlets.recent import Renderer as RecentRenderer
+from plone.memoize.instance import memoize
+from plone.portlets.interfaces import IPortletDataProvider
 from Products.CMFCore.utils import _checkPermission
 from Products.Five import BrowserView
+from Products.Five.browser.pagetemplatefile import ViewPageTemplateFile
+from zope.interface import implementer
 
 
-class PortletRecent(BrowserView):
+class ILatestResourcesPortlet(IPortletDataProvider):
+    """Nouveautés: latest resources classified in the plan, for members."""
+
+
+@implementer(ILatestResourcesPortlet)
+class LatestResourcesAssignment(base.Assignment):
     """ """
 
-    def _update(self):
-        """ """
-        self.portal = api.portal.get()
-        self.portal_url = self.portal.absolute_url()
-        self.member = api.user.get_current()
-        self.is_anon = self.portal.portal_membership.isAnonymousUser()
-        self.is_cedes_free = not self.is_anon and self.member.is_cedes_free or False
+    @property
+    def title(self):
+        return 'Nouveautés'
 
+
+class LatestResourcesRenderer(base.Renderer):
+    """ """
+
+    render = ViewPageTemplateFile('templates/portlet_latest_resources.pt')
+
+    @property
     def available(self):
-        """ """
-        return not self.portal.portal_membership.isAnonymousUser() and \
-            _checkPermission("View", self.portal.plan)
+        return not api.user.is_anonymous() and _checkPermission('View', api.portal.get().plan)
 
-    def __call__(self):
-        """ """
-        self._update()
-        return super(PortletRecent, self).__call__()
+    def update(self):
+        self.portal_url = api.portal.get().absolute_url()
+        self.is_anon = api.user.is_anonymous()
+        self.member = api.portal.get_tool('portal_membership').getAuthenticatedMember()
+        self.is_cedes_free = not self.is_anon and self.member.is_cedes_free()
 
-    def get_latest_entries(self, sort_limit=8):
-        """ """
-        return utils.get_latest_entries(sort_limit=sort_limit)
+    @memoize
+    def results(self):
+        return utils.get_latest_entries(sort_limit=8)
 
-    def get_on_click(self, obj, onclick_action):
-        """ """
+    def get_on_click(self, brain, onclick_action):
+        """Members confirm before opening a paying resource."""
         onclick = ''
-        if (obj.portal_type == 'ArticlePayant' and not(self.is_anon)) or \
-           (obj.portal_type == 'SequenceApprentissage' and not(self.is_anon) and
-                self.member.is_cedes_free()):
+        if (brain.portal_type == 'ArticlePayant' and not self.is_anon) or \
+           (brain.portal_type == 'SequenceApprentissage' and not self.is_anon and self.is_cedes_free):
             onclick = onclick_action
         return onclick
+
+
+class LatestResourcesAddForm(base.NullAddForm):
+    """ """
+
+    def create(self):
+        return LatestResourcesAssignment()
 
 
 class PortletPlan(BrowserView):

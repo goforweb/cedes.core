@@ -14,6 +14,7 @@ from cedes.core.upgrades import upgrade_to_11
 from cedes.core.upgrades import upgrade_to_12
 from cedes.core.upgrades import upgrade_to_13
 from cedes.core.upgrades import upgrade_to_14
+from cedes.core.upgrades import upgrade_to_15
 from cedes.core.utils import get_intid
 from eea.facetednavigation.criteria.interfaces import ICriteria
 from eea.facetednavigation.interfaces import IDisableSmartFacets
@@ -24,12 +25,14 @@ from plone.app.testing import setRoles
 from plone.app.testing import TEST_USER_ID
 from plone.app.querystring.interfaces import IQuerystringRegistryReader
 from plone.base.interfaces.resources import IBundleRegistry
+from plone.portlets.interfaces import IPortletType
 from plone.registry.interfaces import IRegistry
 from Products.CMFCore.indexing import processQueue
 from types import SimpleNamespace
 from z3c.relationfield.relation import RelationValue
 from zope.annotation.interfaces import IAnnotations
 from zope.component import getUtility
+from zope.component import queryUtility
 from zope.interface import directlyProvides
 from zope.interface import noLongerProvides
 
@@ -295,3 +298,16 @@ class TestUpgrades(unittest.TestCase):
 
         upgrade_to_14(self.portal.portal_setup)
         self.assertEqual([brain.getId for brain in handler.query(batch=False)], ['article'])
+
+    def test_upgrade_to_15(self):
+        portlet_type = 'cedes.core.portlets.LatestResources'
+        # the portlet type did not exist, portlet_recent was a view assigned nowhere
+        mapping = self.portal.restrictedTraverse('++contextportlets++plone.rightcolumn')
+        del mapping['nouveautes']
+        self.portal.getSiteManager().unregisterUtility(provided=IPortletType, name=portlet_type)
+        self.assertIsNone(queryUtility(IPortletType, name=portlet_type))
+
+        upgrade_to_15(self.portal.portal_setup)
+        self.assertIsNotNone(queryUtility(IPortletType, name=portlet_type))
+        self.assertIn('nouveautes', mapping)
+        self.assertEqual(mapping['nouveautes'].title, 'Nouveautés')

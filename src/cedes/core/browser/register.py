@@ -129,17 +129,19 @@ class CeDESRegistrationForm(RegistrationForm):
         # manage creation of Free member, form is called with ?type=free
         # only set if _no_set_ default value is set
         # this handles form validation failure
-        if self.widgets['member_type'].value == ["_no_set_"]:
+        widget = self.widgets['member_type']
+        if list(widget.value) == ["_no_set_"]:
             if self.request.form.get('type', None) == "free":
-                self.widgets['member_type'].value = ["CeDES Free"]
+                widget.value = ["CeDES Free"]
             else:
-                self.widgets['member_type'].value = ["CeDES 100%"]
-        self.widgets['member_type'].mode = HIDDEN_MODE
-        self.label = "Formulaire d'inscription - {0}".format(
-            self.widgets['member_type'].value[0])
+                widget.value = ["CeDES 100%"]
+        widget.mode = HIDDEN_MODE
+        # the value is a list when the form is displayed, a tuple when it is submitted
+        member_type = widget.value[0]
+        self.label = "Formulaire d'inscription - {0}".format(member_type)
 
         # if member_type is "Free", remove the bill_* fields
-        if self.widgets['member_type'].value == ["CeDES Free"]:
+        if member_type == "CeDES Free":
             widget_names = [w for w in self.widgets]
             for widget_name in widget_names:
                 if widget_name.startswith('bill'):
@@ -149,7 +151,7 @@ class CeDESRegistrationForm(RegistrationForm):
                     del self.widgets[widget_name]
 
         # display a message explaining what will happen
-        if self.widgets['member_type'].value == ["CeDES Free"]:
+        if member_type == "CeDES Free":
             add_page_message(self.context, 'inscription-avertissement-cedesfree')
         else:
             add_page_message(self.context, 'inscription-avertissement-cedes100pc')

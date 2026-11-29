@@ -413,6 +413,14 @@
         layer="cedes.core.interfaces.ICedesCoreLayer"
         class=".register.CeDESRegistrationForm"
         permission="cmf.AddPortalMember" />
+    <!-- fields of ICeDESCombinedRegisterSchema stay in this interface in the generated
+         registration schema, plone.app.users looks their adapter up by this interface.
+         The generated schemas all have the same name, the adapter registered for the
+         registration schema is not found for it once @@personal-information was used -->
+    <adapter
+        for="Products.CMFPlone.interfaces.IPloneSiteRoot"
+        provides=".register.ICeDESCombinedRegisterSchema"
+        factory="plone.app.users.browser.account.AccountPanelSchemaAdapter" />
     <browser:page
         name="registered"
         for="plone.app.layout.navigation.interfaces.INavigationRoot"

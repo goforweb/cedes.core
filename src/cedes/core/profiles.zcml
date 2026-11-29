@@ -167,4 +167,13 @@
       profile="cedes.core:default"
       />
 
+  <genericsetup:upgradeStep
+      title="Upgrade cedes.core to 19"
+      description="Reimport workflows, their description said elements start private."
+      source="18"
+      destination="19"
+      handler=".upgrades.upgrade_to_19"
+      profile="cedes.core:default"
+      />
+
 </configure>

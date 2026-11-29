@@ -178,6 +178,9 @@ Changelog
   [gbastien]
 - The title of an `EmailContent` shows the image of its type, like resources.
   [gbastien]
+- Fixed the description of `two_states_private_workflow` and `two_states_open_workflow`:
+  elements start published, not private. Upgrade step to 19 reimports workflows.
+  [gbastien]
 - Display the faceted filters on the plan root (`PlanClassement`) so a search may be
   done from the plan: imported plan used smart facets that only display filters with
   paginated results. Upgrade step to 8 disables smart facets on `PlanClassement`.

@@ -18,6 +18,7 @@ from cedes.core.upgrades import upgrade_to_15
 from cedes.core.upgrades import upgrade_to_16
 from cedes.core.upgrades import upgrade_to_17
 from cedes.core.upgrades import upgrade_to_18
+from cedes.core.upgrades import upgrade_to_19
 from cedes.core.utils import get_intid
 from eea.facetednavigation.criteria.interfaces import ICriteria
 from eea.facetednavigation.interfaces import IDisableSmartFacets
@@ -360,3 +361,14 @@ class TestUpgrades(unittest.TestCase):
         self.assertEqual([brain.getObject() for brain in catalog(Type='Thème')], [theme])
         self.assertIn(article, [brain.getObject() for brain in
                                 catalog(object_provides=IDisableSmartFacets.__identifier__)])
+
+    def test_upgrade_to_19(self):
+        wf_tool = api.portal.get_tool('portal_workflow')
+        # sites installed before had descriptions saying elements start private
+        for wf_id in ('two_states_private_workflow', 'two_states_open_workflow'):
+            wf_tool[wf_id].description = '- initial_state is private and element may be published.'
+
+        upgrade_to_19(self.portal.portal_setup)
+        for wf_id in ('two_states_private_workflow', 'two_states_open_workflow'):
+            self.assertEqual(wf_tool[wf_id].initial_state, 'published')
+            self.assertIn('initial_state is published', wf_tool[wf_id].description)

@@ -249,3 +249,8 @@ def upgrade_to_18(context):
         # also updates the Type metadata
         brain._unrestrictedGetObject().reindexObject(idxs=['Type'])
     logger.info('Reindexed object_provides and Type of Themes.')
+
+
+def upgrade_to_19(context):
+    """Workflow descriptions said elements start private, they start published."""
+    context.runImportStepFromProfile('profile-cedes.core:default', 'workflow', run_dependencies=False)

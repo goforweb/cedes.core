@@ -59,7 +59,7 @@ class TestCeDESMemberSearchForm(unittest.TestCase):
         self.assertIn('expiration_date', results[0])
         # missing properties of imported members get their default value,
         # a member searched by login is found by source_users, not by mutable_properties
-        form = self._search(login='imported', member_type=['CeDES Free'])
+        form = self._search(login='imported')
         self.assertEqual(len(form.results), 1)
         self.assertEqual(form.results[0]['fullname'], 'Imported member')
         self.assertEqual(form.results[0]['member_type'], '')
@@ -70,6 +70,17 @@ class TestCeDESMemberSearchForm(unittest.TestCase):
         completed = [result for result in form.results if 'expiration_date' in result]
         self.assertEqual(len(completed), 2)
         self.assertNotIn('expiration_date', form.results[0])
+        # source_users ignores other criteria than the login, they are applied too
+        form = self._search(login='free', member_type=['CeDES Free'])
+        self.assertEqual(sorted(result['login'] for result in form.results), ['free', 'free2', 'free3'])
+        form = self._search(login='free', member_type=['CeDES 100%'])
+        self.assertEqual(form.results, [])
+        form = self._search(login='imported', member_type=['CeDES Free'])
+        self.assertEqual(form.results, [])
+        form = self._search(login='ful', email='full@')
+        self.assertEqual([result['login'] for result in form.results], ['full'])
+        form = self._search(login='ful', email='free@')
+        self.assertEqual(form.results, [])
         # no member type ("Tous", or empty in links back to the search) finds every
         # member, also imported members without stored member_type
         all_logins = sorted(user.getUserName() for user in api.user.get_users())
@@ -85,7 +96,7 @@ class TestCeDESMemberSearchForm(unittest.TestCase):
         # member type is displayed without "CeDES"
         self.assertRegex(html, r'>full</span></a>\s*</td>\s*<td> 100%</td>')
         # an imported member without stored member_type is displayed with an empty type
-        form = self._search(login='imported', member_type=['CeDES Free'])
+        form = self._search(login='imported')
         self.assertTrue(form.submitted)
         html = form.render()
         self.assertRegex(html, r'>imported</span></a>\s*</td>\s*<td></td>')

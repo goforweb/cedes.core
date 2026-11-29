@@ -211,6 +211,17 @@ class CeDESMemberSearchForm(MemberSearchForm):
         mutable_properties = portal.acl_users.mutable_properties
         properties_storage = mutable_properties._storage
         default_properties = mutable_properties._getDefaultValues()
+        # the login is searched by source_users only, that ignores other criteria
+        # (mutable_properties searches them but ignores the login), apply them too
+        criteria = membersearch.extractCriteriaFromRequest(self.request.form.copy())
+        property_criteria = {key: value for key, value in criteria.items()
+                             if key != 'login' and key in ICeDESMemberSearchSchema}
+        if 'login' in criteria and property_criteria:
+            results = [
+                user_info for user_info in results
+                if mutable_properties.testMemberData(
+                    dict(default_properties, **properties_storage.get(user_info['login'], {})),
+                    property_criteria)]
         # only compute values for shown results, as the template Batch uses orphan=1,
         # the last page may show one more result
         b_start = int(self.request.form.get('b_start', 0))

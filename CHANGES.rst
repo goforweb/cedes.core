@@ -119,6 +119,8 @@ Changelog
 - Member search: "Type de membre" is not required, its empty value "Tous" searches
   every member (the browser refused to submit the required empty select). An empty
   member type in links back to the search also finds imported members without one.
+  Other criteria (member type, email, ...) are applied to members searched by login:
+  `source_users` searches the login only and ignores them.
   [gbastien]
 - Display the faceted filters on the plan root (`PlanClassement`) so a search may be
   done from the plan: imported plan used smart facets that only display filters with

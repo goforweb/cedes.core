@@ -183,3 +183,11 @@ def upgrade_to_12(context):
             if action.category == 'object' and action.id in ('view', 'edit'):
                 action.setIconExpression('string:toolbar-action/' + action.id)
 
+
+def upgrade_to_13(context):
+    """Type titles "Bibliographie" and "Thème", they were "Ouvrage" and "Subdivision"
+       (upgrade_to_6)."""
+    portal_types = api.portal.get_tool('portal_types')
+    portal_types['Bibliographie'].title = 'Bibliographie'
+    portal_types['Theme'].title = 'Thème'
+

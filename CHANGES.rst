@@ -99,6 +99,10 @@ Changelog
   `PlanClassement` and `EmailContent` pointed to missing images) and view/edit actions of
   types use `toolbar-action/view` and `toolbar-action/edit`. Upgrade step to 12.
   [gbastien]
+- `Bibliographie` and `Theme` types are named "Bibliographie" and "Thème" instead of
+  "Ouvrage" and "Subdivision" (e.g. in the "Type de ressource" faceted filter and the
+  "Ajouter" menu). Upgrade step to 13.
+  [gbastien]
 - Display the faceted filters on the plan root (`PlanClassement`) so a search may be
   done from the plan: imported plan used smart facets that only display filters with
   paginated results. Upgrade step to 8 disables smart facets on `PlanClassement`.

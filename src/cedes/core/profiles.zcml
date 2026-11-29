@@ -113,4 +113,13 @@
       profile="cedes.core:default"
       />
 
+  <genericsetup:upgradeStep
+      title="Upgrade cedes.core to 13"
+      description="Type titles: Bibliographie instead of Ouvrage, Thème instead of Subdivision."
+      source="12"
+      destination="13"
+      handler=".upgrades.upgrade_to_13"
+      profile="cedes.core:default"
+      />
+
 </configure>

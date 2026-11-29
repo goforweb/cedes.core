@@ -92,7 +92,7 @@
 
   <record name="plone.icon.contenttype/bibliographie">
     <field type="plone.registry.field.TextLine">
-      <title>Ouvrage</title>
+      <title>Bibliographie</title>
     </field>
     <value>++plone++cedes.core/bibliographie.gif</value>
   </record>
@@ -148,7 +148,7 @@
 
   <record name="plone.icon.contenttype/theme">
     <field type="plone.registry.field.TextLine">
-      <title>Subdivision</title>
+      <title>Thème</title>
     </field>
     <value>++plone++cedes.core/theme.gif</value>
   </record>

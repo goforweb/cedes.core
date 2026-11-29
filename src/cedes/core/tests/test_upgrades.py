@@ -12,6 +12,7 @@ from cedes.core.upgrades import upgrade_to_9
 from cedes.core.upgrades import upgrade_to_10
 from cedes.core.upgrades import upgrade_to_11
 from cedes.core.upgrades import upgrade_to_12
+from cedes.core.upgrades import upgrade_to_13
 from cedes.core.utils import get_intid
 from eea.facetednavigation.criteria.interfaces import ICriteria
 from eea.facetednavigation.interfaces import IDisableSmartFacets
@@ -256,4 +257,22 @@ class TestUpgrades(unittest.TestCase):
             html = dossier.restrictedTraverse('view')()
         # the "Ajouter" menu displays the image of the Point type
         self.assertIn('++plone++cedes.core/point.gif', html)
+
+    def test_upgrade_to_13(self):
+        theme = api.content.create(container=self.portal['plan'], type='Theme', id='theme', title='Theme')
+        # upgrade_to_6 named the Bibliographie and Theme types "Ouvrage" and "Subdivision"
+        portal_types = self.portal.portal_types
+        portal_types['Bibliographie'].title = 'Ouvrage'
+        portal_types['Theme'].title = 'Subdivision'
+
+        upgrade_to_13(self.portal.portal_setup)
+        self.assertEqual(portal_types['Bibliographie'].title, 'Bibliographie')
+        self.assertEqual(portal_types['Theme'].title, 'Thème')
+        self.assertEqual(theme.Type(), 'Thème')
+        # the "Type de ressource" faceted filter displays "Bibliographie"
+        html = theme.restrictedTraverse('facetednavigation_view')()
+        c1_widget = html[html.index('id="c1_widget"'):]
+        c1_widget = c1_widget[:c1_widget.index('</select>')]
+        self.assertRegex(c1_widget, r'<option[^>]*value="Bibliographie"[^>]*>\s*Bibliographie\s*</option>')
+        self.assertNotIn('Ouvrage', c1_widget)
 

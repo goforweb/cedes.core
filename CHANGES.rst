@@ -155,6 +155,9 @@ Changelog
   refused as "déjà utilisée", `check_email_unicity` was not called. It only finds
   the exact address, an address containing it is another one.
   [gbastien]
+- Fixed the `ArticlaPayant` typo in `common-result-listing-content.pt`: paying
+  articles show their author and colophon in result listings, like free articles.
+  [gbastien]
 - Display the faceted filters on the plan root (`PlanClassement`) so a search may be
   done from the plan: imported plan used smart facets that only display filters with
   paginated results. Upgrade step to 8 disables smart facets on `PlanClassement`.

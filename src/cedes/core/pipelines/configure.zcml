@@ -26,7 +26,7 @@
     <!-- resources -->
     <transmogrifier:registerConfig
       name="collective.jsonmigrator.resources"
-      title="CeDES: migrate common resources (ArticleGratuit, ArticlaPayant, SiteInternet, ...)"
+      title="CeDES: migrate common resources (ArticleGratuit, ArticlePayant, SiteInternet, ...)"
       configuration="resources.cfg" />
 
     <!-- themes -->

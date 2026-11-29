@@ -4,7 +4,7 @@
 
   <div id="common-result-content"
        tal:define="searchterm request/SearchableText|nothing;
-                   use_view_action python: ['Image', 'File', 'ArticleGratuit', 'ArticlaPayant'];
+                   use_view_action python: ['Image', 'File', 'ArticleGratuit', 'ArticlePayant'];
                    ploneview nocall:context/@@plone;
                    normalizeString nocall:ploneview/normalizeString;
                    portal_state context/@@plone_portal_state;

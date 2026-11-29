@@ -64,3 +64,18 @@ class TestCommonResultListingView(unittest.TestCase):
         view = getMultiAdapter((portal, request), name='common-result-listing')
         self.assertEqual([brain.getId for brain in view.performSearch()],
                          ['article-3', 'article-2', 'article-1'])
+
+    def test___call__(self):
+        portal = self.layer['portal']
+        request = self.layer['request']
+        setRoles(portal, TEST_USER_ID, ['Manager'])
+        for portal_type in ('ArticleGratuit', 'ArticlePayant'):
+            api.content.create(container=portal, type=portal_type, id=portal_type.lower(),
+                               title='Mon ' + portal_type, cr_author='Auteur ' + portal_type,
+                               cr_first_classification_date=date(2026, 1, 1))
+        request['URL'] = portal.absolute_url() + '/recently_modified'
+        html = getMultiAdapter((portal, request), name='common-result-listing-content')()
+        # articles are opened with their view and show their author and colophon
+        for portal_type in ('ArticleGratuit', 'ArticlePayant'):
+            self.assertIn('href="{0}/{1}/view"'.format(portal.absolute_url(), portal_type.lower()), html)
+            self.assertIn('Auteur {0} &mdash;'.format(portal_type), html)

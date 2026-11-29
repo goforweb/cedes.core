@@ -60,10 +60,23 @@ class TestTitleView(unittest.TestCase):
         # apply the cedes.core browser layer
         notify(BeforeTraverseEvent(portal, request))
         setRoles(portal, TEST_USER_ID, ['Manager'])
-        article = api.content.create(container=portal, type='ArticleGratuit', id='article', title='Mon article')
-        html = getMultiAdapter((article, request), name='title')()
-        # the type image is the first element of the title
+        # the type image is the first element of the title of resources and structured folders
+        for portal_type in ('ArticleGratuit', 'ArticlePayant', 'Audio', 'Bibliographie', 'SequenceApprentissage',
+                            'SiteInternet', 'Statistiques', 'Video', 'DossierStructure'):
+            obj = api.content.create(container=portal, type=portal_type, id=portal_type.lower(),
+                                     title='Mon ' + portal_type)
+            html = getMultiAdapter((obj, request), name='title')()
+            self.assertRegex(
+                html,
+                r'^<h1 class="documentFirstHeading">\s*<img class="image-left"\s+src="[^"]*/\+\+plone\+\+cedes\.core/big-{0}\.gif"'
+                .format(portal_type.lower()))
+            self.assertRegex(html, r'Mon {0}\s*</h1>'.format(portal_type))
+        # the title of a Point is numbered in its structured folder
+        point = api.content.create(container=obj, type='Point', id='point', title='Mon Point')
+        html = getMultiAdapter((point, request), name='title')()
         self.assertRegex(
-            html,
-            r'^<h1[^>]*>\s*<img class="image-left"\s+src="[^"]*/\+\+plone\+\+cedes\.core/big-articlegratuit\.gif"')
-        self.assertRegex(html, r'Mon article\s*</h1>')
+            html, r'^<h1 class="documentFirstHeading">\s*<img class="image-left"\s+src="[^"]*/\+\+plone\+\+cedes\.core/big-point\.gif"')
+        self.assertRegex(html, r'>\s*1 Mon Point\s*</h1>')
+        # a private element is highlighted
+        api.content.transition(obj=obj, to_state='private')
+        self.assertRegex(getMultiAdapter((obj, request), name='title')(), r'^<h1 class="documentFirstHeading state-private">')

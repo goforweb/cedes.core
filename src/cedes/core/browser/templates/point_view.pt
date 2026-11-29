@@ -2,17 +2,10 @@
   metal:use-macro="here/main_template/macros/master">
   <body>
 
-  <metal:title fill-slot="content-title">
-  </metal:title>
-
   <metal:content fill-slot="content-core">
     <tal:content-macro metal:define-macro="content">
 
     <tal:defines define="toc_view python: context.restrictedTraverse('@@html-toc')">
-
-        <h1 class="documentFirstHeading" tal:content="python: toc_view.point_title()">
-          Point title with prefix
-        </h1>
 
         <div class="dossier-structure">
           <span tal:replace="structure toc_view/display_context_toc"/>

@@ -77,7 +77,7 @@
         </div>
         <br/>
 
-        <h1>Table des matières </h1>
+        <h2>Table des matières</h2>
 
         <div class="dossier-structure">
           <span tal:replace="structure here/@@html-toc/display_full_toc"/>

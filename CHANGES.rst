@@ -146,6 +146,11 @@ Changelog
   `None`, resources of a Point ignore `None` and relations to deleted resources.
   Upgrade step to 16 removes them (the Point view and edition failed too).
   [gbastien]
+- The title of a `DossierStructure` and of a `Point` (still numbered) shows the
+  image of its type, like resources (`@@title` override also registered for
+  `IDossierStructure` and `IPoint`), with the `documentFirstHeading` class.
+  "Table des matières" is a `h2`.
+  [gbastien]
 - Display the faceted filters on the plan root (`PlanClassement`) so a search may be
   done from the plan: imported plan used smart facets that only display filters with
   paginated results. Upgrade step to 8 disables smart facets on `PlanClassement`.

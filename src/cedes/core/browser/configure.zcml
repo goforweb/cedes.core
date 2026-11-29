@@ -90,6 +90,20 @@
         template="templates/title.pt"
         layer="cedes.core.interfaces.ICedesCoreLayer"
         permission="zope.Public" />
+    <browser:page
+        for="cedes.core.content.dossierstructure.IDossierStructure"
+        name="title"
+        class=".overrides.TitleView"
+        template="templates/title.pt"
+        layer="cedes.core.interfaces.ICedesCoreLayer"
+        permission="zope.Public" />
+    <browser:page
+        for="cedes.core.content.dossierstructure.IPoint"
+        name="title"
+        class=".overrides.TitleView"
+        template="templates/title.pt"
+        layer="cedes.core.interfaces.ICedesCoreLayer"
+        permission="zope.Public" />
     <!-- description -->
     <browser:page
         for="cedes.core.content.resource.IResource"

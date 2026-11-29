@@ -1,9 +1,9 @@
 <h1 tal:define="image_name python: 'big-' + context.portal_type.lower() + '.gif'"
-    tal:attributes="class python: context.query_state() == 'private' and 'state-private' or ''">
+    tal:attributes="class python: 'documentFirstHeading state-private' if view.review_state == 'private' else 'documentFirstHeading'">
   <img class="image-left"
        tal:attributes="src string:${view/portal_url}/++plone++cedes.core/${image_name};
                        title python: context.getTypeInfo().title" />
-  <tal:block content="python: context.Title()">
+  <tal:block content="view/title">
     Title or id
   </tal:block>
   <span class="ds-kw-epc"

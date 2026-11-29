@@ -3,6 +3,7 @@
 from cedes.core import logger
 from cedes.core.browser.register import BillLabelProvider
 from cedes.core.browser.register import SchoolLabelProvider
+from cedes.core.content.dossierstructure import IPoint
 from cedes.core.utils import get_member
 from plone import api
 from plone.app.contenttypes.browser.folder import FolderView
@@ -109,10 +110,17 @@ class CeDESInlineValidationView(InlineValidationView):
 
 
 class TitleView(BrowserView):
-    """ """
+    """Title of resources, structured folders and their points, with the image of their type."""
 
     def __init__(self, context, request):
         self.context = context
         self.request = request
         self.portal = api.portal.get()
         self.portal_url = self.portal.absolute_url()
+        self.review_state = api.content.get_state(obj=context, default=None)
+
+    def title(self):
+        """A Point is numbered in its structured folder."""
+        if IPoint.providedBy(self.context):
+            return self.context.restrictedTraverse('@@html-toc').point_title()
+        return self.context.Title()

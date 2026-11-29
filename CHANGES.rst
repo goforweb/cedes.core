@@ -158,6 +158,9 @@ Changelog
 - Fixed the `ArticlaPayant` typo in `common-result-listing-content.pt`: paying
   articles show their author and colophon in result listings, like free articles.
   [gbastien]
+- Smaller faceted filter titles (`1.125rem` instead of the Bootstrap `legend` size),
+  so "Type de ressource" and "Période (Du/Au)" fit on one line.
+  [gbastien]
 - Display the faceted filters on the plan root (`PlanClassement`) so a search may be
   done from the plan: imported plan used smart facets that only display filters with
   paginated results. Upgrade step to 8 disables smart facets on `PlanClassement`.

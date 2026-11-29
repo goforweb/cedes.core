@@ -123,6 +123,10 @@ div.faceted_loading {
         flex-basis: 100%;
     }
 }
+/* filter titles smaller than Bootstrap legends (1.5rem), so they fit on one line */
+#faceted-form .faceted-widget legend {
+    font-size: 1.125rem;
+}
 /* space between start and end dates of date range filters ("Période (Du/Au)", ...) */
 #faceted-form .faceted-daterange-widget-form {
     column-gap: 0.5em;

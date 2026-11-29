@@ -45,7 +45,7 @@ The site id is `sitecedes`. The UI is in French: write new labels, messages and 
 - **Caching**: `cache.py` provides volatile cache keys; call `invalidate_cachekey_volatile_for(<name>)` when the cached data changes (e.g. `cedes.core.Theme` after a theme change). `monkey.py` adds RAM caching to Plone member and principal lookups.
 - **Overrides**: `overrides.zcml` replaces the member data adapter, navigation and recent portlets, and the users/groups/principals vocabularies.
 - **Migration**: `pipelines/` is the transmogrifier import from the former site, loaded only when `plone.app.transmogrifier` is installed (`transmo.cfg`). Its `README.rst` belongs to another project.
-- **Upgrade steps** are functions in `upgrades.py`, registered with `genericsetup:upgradeStep` in `profiles.zcml`; bump the version in `profiles/default/metadata.xml` with each one.
+- **Upgrade steps** are functions in `upgrades.py`, registered with `genericsetup:upgradeStep` in `profiles.zcml`; bump the version in `profiles/default/metadata.xml` with each one. Import a single step with `runImportStepFromProfile(..., run_dependencies=False)`: dependencies run by default, so importing `plone.app.registry` also re-imports `typeinfo`, overwriting every type and hiding whether the step's own code works.
 
 ## Building & running
 
@@ -72,6 +72,7 @@ bin/test -s cedes.core -t test_onThemeAdded  # One test (unanchored name)
 - Modules read `BUILDOUT_DIR` and `INSTANCE_HOME` at import; `bin/test` gets them from `[testenv]` in `buildout.cedes/dev.cfg`.
 - `testing.py` defines `CEDES_CORE_INTEGRATION_TESTING`. It loads the dependencies' ZCML explicitly (no z3c.autoinclude in tests) and creates `/plan`, a `PlanClassement` with the criteria of `faceted_conf/plan.xml`.
 - Write tests with the `imio-plone:plone-write-tests` skill: one `tests/test_<module>.py` per module, one test method per tested method.
+- The test layer stacks a global component registry over the base one, and an adapter registered in the top one wins whatever the specificity of its interfaces. A running instance picks the most specific one: behavior markers come before the class interfaces, so the `plone.textindexer` indexer beat an indexer for `IResource` (now overridden in `overrides.zcml`). When a registration must replace another one, assert the lookup (`getGlobalSiteManager().adapters.lookup(...)`) and check it live with `bin/instance1 run`.
 
 ## Branches and buildout.cfg
 

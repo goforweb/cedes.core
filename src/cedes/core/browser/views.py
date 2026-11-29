@@ -89,7 +89,7 @@ class CommonResultListingView(BrowserView):
                         'DossierStructure',
                         'Folder',
                         'EmailContent'],
-                   'sort_on': 'getObjPositionInParent'})
+                    'sort_on': 'getObjPositionInParent'})
         batch = Batch(result, b_size, b_start, orphan=1)
         return batch
 

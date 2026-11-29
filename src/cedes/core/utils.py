@@ -6,9 +6,7 @@
 #
 
 from AccessControl import Unauthorized
-from cedes.core import logger
 from cedes.core.config import EXTRA_MAIL_TO
-from collections import OrderedDict
 from DateTime import DateTime
 from email.encoders import encode_base64
 from email.header import Header
@@ -16,7 +14,6 @@ from email.mime.base import MIMEBase
 from plone import api
 from plone.app.textfield.value import RichTextValue
 from plone.registry.interfaces import IRegistry
-from Products.CMFCore.utils import getToolByName
 from Products.CMFPlone.interfaces.controlpanel import IMailSchema
 from Products.CMFPlone.utils import safe_unicode
 from Products.Five import BrowserView
@@ -75,59 +72,6 @@ def richtextval(text, mimeType=u"text/html", outputMimeType=u"text/x-html-safe")
                          outputMimeType=outputMimeType)
 
 
-def gopress_stats(context, datefrom, dateto):
-    """ """
-    catalog = getToolByName(context, 'portal_catalog')
-    datefrom = DateTime(datefrom)
-    dateto = DateTime(dateto)
-    query = {}
-    query['cr_date'] = {'query': (datefrom, dateto),
-                        'range': 'minmax'}
-    query['portal_type'] = ('ArticlePayant', )
-    logger.info('Query...')
-    brains = catalog(cr_date={'query': (datefrom, dateto), 'range': 'minmax'},
-                     portal_type='ArticlePayant',
-                     sort_on='cr_date')
-    logger.info('Done.')
-
-    logger.info('Articles...')
-    articles = OrderedDict()
-    for brain in brains:
-        articles[brain.UID] = {
-            'count': 0,
-            'path': brain.getPath(),
-            'url': brain.getURL(),
-            'title': brain.Title,
-            'cr_date': brain.cr_date}
-    logger.info('Done.')
-
-    logger.info('Members...')
-    mtool = getToolByName(context, 'portal_membership')
-    for member in mtool.listMembers():
-        for transaction_uid, cost, date in member.getTransactions():
-            if transaction_uid in articles:
-                articles[transaction_uid]['count'] = articles[transaction_uid]['count'] + 1
-    logger.info('Done.')
-
-    logger.info('Output...')
-    # output
-    output = []
-    total = 0
-    line = 1
-    for uid in articles:
-        output.append("{0}. <a href='{1}'>{2}</a> ({3}) : {4}".format(
-            line, articles[uid]['url'], articles[uid]['title'],
-            articles[uid]['cr_date'].strftime('%d/%m/%y'), articles[uid]['count']))
-        line = line + 1
-        total = total + articles[uid]['count']
-
-    output.append("<p>Nombre d'articles payants : {0}".format(len(articles)))
-    output.append("<p>Nombre d'acc&egrave;s total : {0}".format(total))
-    logger.info('Done.')
-
-    return output
-
-
 def get_latest_entries(sort_limit=5):
     catalog = api.portal.get_tool('portal_catalog')
     # we use getCr_first_classification_date that is initialized only when a resource is classified
@@ -162,121 +106,6 @@ def add_page_message(portal, page_id, type="warning"):
     else:
         msg = "Fichier '%s' manquant" % page_id
     api.portal.show_message(msg, request=portal.REQUEST, type=type)
-
-
-def uuidsToCatalogBrains(uuids=[],
-                         ordered=False,
-                         query={},
-                         check_contained_uids=False,
-                         unrestricted=False):
-    """ Given a list of UUIDs, attempt to return catalog brains,
-        keeping original uuids list order if p_ordered=True.
-        If p_check_contained_uids=True, if we do not find brains using the UID
-        index, we will try to get it using the contained_uids index, used when
-        subelements are not indexed."""
-
-    catalog = api.portal.get_tool('portal_catalog')
-    searcher = catalog.searchResults
-    if unrestricted:
-        searcher = catalog.unrestrictedSearchResults
-
-    brains = searcher(UID=uuids, **query)
-
-    if not brains and check_contained_uids and 'contained_uids' in catalog.Indexes:
-        brains = searcher(contained_uids=uuids, **query)
-
-    if ordered:
-        # we need to sort found brains according to uuids
-        def getKey(item):
-            return uuids.index(item.UID)
-        brains = sorted(brains, key=getKey)
-
-    return brains
-
-
-def uuidToCatalogBrain(uuid,
-                       ordered=False,
-                       query={},
-                       check_contained_uids=False,
-                       unrestricted=False):
-    """Shortcut to call uuidsToCatalogBrains to get one single element."""
-    res = uuidsToCatalogBrains(
-        uuids=[uuid],
-        ordered=ordered,
-        query=query,
-        check_contained_uids=check_contained_uids,
-        unrestricted=unrestricted)
-    if res:
-        res = res[0]
-    return res
-
-
-def _contained_objects(obj, only_unindexed=False):
-    """Return every elements contained in p_obj, incuding sub_elements.
-       If p_only_unindexed=True, then we only return elements that are not indexed"""
-    if only_unindexed and not IContainerOfUnindexedElementsMarker.providedBy(obj):
-        return []
-
-    def get_objs(container, objs=[]):
-        for subcontainer in container.objectValues():
-            if not only_unindexed or \
-               (only_unindexed and subcontainer._getCatalogTool() is None):
-                objs.append(subcontainer)
-            get_objs(subcontainer, objs)
-        return objs
-    return get_objs(obj)
-
-
-def uuidsToObjects(uuids=[], ordered=False, query={}, check_contained_uids=False, unrestricted=False):
-    """ Given a list of UUIDs, attempt to return content objects,
-        keeping original uuids list order if p_ordered=True.
-        If p_check_contained_uids=True, if we do not find brains using the UID
-        index, we will try to get it using the contained_uids index, used when
-        subelements are not indexed. """
-
-    brains = uuidsToCatalogBrains(uuids,
-                                  ordered=not check_contained_uids and ordered or False,
-                                  query=query,
-                                  check_contained_uids=check_contained_uids,
-                                  unrestricted=unrestricted)
-    res = []
-    if check_contained_uids:
-        need_reorder = False
-        for brain in brains:
-            obj = brain._unrestrictedGetObject()
-            if obj.UID() not in uuids:
-                # it means we have a brain using a contained_uids
-                for contained in _contained_objects(obj):
-                    if contained.UID() in uuids:
-                        need_reorder = True
-                        res.append(contained)
-            else:
-                res.append(obj)
-        if ordered and need_reorder:
-            # need to sort here as disabled when calling uuidsToCatalogBrains
-            def getKey(item):
-                return uuids.index(item.UID())
-            res = sorted(res, key=getKey)
-    else:
-        res = [brain._unrestrictedGetObject() for brain in brains]
-    return res
-
-
-def uuidToObject(uuid,
-                 ordered=False,
-                 query={},
-                 check_contained_uids=False,
-                 unrestricted=False):
-    """Shortcut to call uuidsToObjects to get one single element."""
-    res = uuidsToObjects(
-        uuids=[uuid],
-        ordered=ordered,
-        query=query,
-        check_contained_uids=check_contained_uids,
-        unrestricted=unrestricted)
-    if res:
-        res = res[0]
-    return res
 
 
 def get_member(request):

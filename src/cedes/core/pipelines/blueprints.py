@@ -1,11 +1,11 @@
 # -*- coding: utf-8 -*-
 
 from cedes.core import logger
-from cedes.core.utils import uuidToObject
 from cioppino.twothumbs import rate
 from collective.transmogrifier.interfaces import ISection
 from collective.transmogrifier.interfaces import ISectionBlueprint
 from collective.transmogrifier.utils import traverse
+from plone.app.uuid.utils import uuidToObject
 from zope.annotation import IAnnotations
 from zope.interface import implementer
 from zope.interface import provider

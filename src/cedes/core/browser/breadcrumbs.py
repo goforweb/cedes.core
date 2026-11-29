@@ -1,7 +1,7 @@
 # -*- coding: UTF-8 -*-
 
 from Acquisition import aq_inner
-from cedes.core.utils import uuidToObject
+from plone.app.uuid.utils import uuidToObject
 from plone.base.defaultpage import check_default_page_via_view
 from Products.CMFPlone import utils
 from Products.CMFPlone.browser.interfaces import INavigationBreadcrumbs

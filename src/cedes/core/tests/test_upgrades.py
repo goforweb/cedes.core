@@ -17,6 +17,7 @@ from cedes.core.upgrades import upgrade_to_14
 from cedes.core.upgrades import upgrade_to_15
 from cedes.core.upgrades import upgrade_to_16
 from cedes.core.upgrades import upgrade_to_17
+from cedes.core.upgrades import upgrade_to_18
 from cedes.core.utils import get_intid
 from eea.facetednavigation.criteria.interfaces import ICriteria
 from eea.facetednavigation.interfaces import IDisableSmartFacets
@@ -35,6 +36,7 @@ from z3c.relationfield.relation import RelationValue
 from zope.annotation.interfaces import IAnnotations
 from zope.component import getUtility
 from zope.component import queryUtility
+from zope.interface import alsoProvides
 from zope.interface import directlyProvides
 from zope.interface import noLongerProvides
 
@@ -337,3 +339,24 @@ class TestUpgrades(unittest.TestCase):
         # Themes display the criteria of the plan
         html = theme.restrictedTraverse('facetednavigation_view')()
         self.assertRegex(html, r'<legend\s*>\s*Période\s*</legend>')
+
+    def test_upgrade_to_18(self):
+        catalog = api.portal.get_tool('portal_catalog')
+        # Themes were indexed when their type was titled "Theme"
+        fti = self.portal.portal_types['Theme']
+        fti.title = 'Theme'
+        theme = api.content.create(container=self.portal['plan'], type='Theme', id='theme', title='Theme')
+        processQueue()
+        fti.title = 'Thème'
+        # interfaces were moved or renamed (plone.base, plone.app.dexterity.textindexer...),
+        # object_provides only has the former ones
+        article = api.content.create(container=self.portal, type='ArticleGratuit', id='article', title='Article')
+        processQueue()
+        alsoProvides(article, IDisableSmartFacets)
+
+        upgrade_to_18(self.portal.portal_setup)
+        processQueue()
+        self.assertEqual([brain.Type for brain in catalog(UID=theme.UID())], ['Thème'])
+        self.assertEqual([brain.getObject() for brain in catalog(Type='Thème')], [theme])
+        self.assertIn(article, [brain.getObject() for brain in
+                                catalog(object_provides=IDisableSmartFacets.__identifier__)])

@@ -10,6 +10,7 @@ from plone import api
 from plone.app.upgrade.v60.betas import rename_dexteritytextindexer_behavior
 from plone.dexterity.schema import SCHEMA_CACHE
 from plone.registry.interfaces import IRegistry
+from Products.ZCatalog.ProgressHandler import ZLogHandler
 from zope.component import getUtility
 from zope.interface import alsoProvides
 
@@ -236,3 +237,15 @@ def upgrade_to_17(context):
         # criteria are stored in a PersistentList
         criteria.criteria._p_changed = True
     logger.info('Renamed "Période (Du/Au)" faceted filter.')
+
+
+def upgrade_to_18(context):
+    """Catalog values left stale by former upgrades: object_provides had interfaces moved or
+       renamed since (plone.base, plone.app.discussion, plone.app.dexterity.textindexer),
+       Type of Themes was "Theme" (type renamed "Thème" by upgrade step to 13)."""
+    catalog = api.portal.get_tool('portal_catalog')
+    catalog.reindexIndex('object_provides', None, pghandler=ZLogHandler(1000))
+    for brain in catalog.unrestrictedSearchResults(portal_type='Theme'):
+        # also updates the Type metadata
+        brain._unrestrictedGetObject().reindexObject(idxs=['Type'])
+    logger.info('Reindexed object_provides and Type of Themes.')

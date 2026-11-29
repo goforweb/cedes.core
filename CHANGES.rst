@@ -172,6 +172,10 @@ Changelog
 - Fixed the "Mon compte" links of the `ArticlePayant` and `SequenceApprentissage`
   views (`@my-account` was not found, the view is `@@my-account`).
   [gbastien]
+- Upgrade step to 18 reindexes catalog values left stale by former upgrades:
+  `object_provides` (interfaces moved to `plone.base`, `plone.app.discussion` and
+  `plone.app.dexterity.textindexer`) and the `Type` of Themes ("Thème").
+  [gbastien]
 - Display the faceted filters on the plan root (`PlanClassement`) so a search may be
   done from the plan: imported plan used smart facets that only display filters with
   paginated results. Upgrade step to 8 disables smart facets on `PlanClassement`.

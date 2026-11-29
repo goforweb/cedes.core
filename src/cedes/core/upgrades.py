@@ -163,3 +163,23 @@ def upgrade_to_11(context):
         brain._unrestrictedGetObject().reindexObject(idxs=['SearchableText'])
     logger.info('Renamed text indexer behavior of %s, reindexed SearchableText of %d elements.',
                 ', '.join(type_ids), len(brains))
+
+
+def upgrade_to_12(context):
+    """Icons are names of the Plone 6 icon resolver, Plone 4 image URLs or no icon
+       were logged as failed lookups ('http:' or ''): user actions, types (registered
+       as plone.icon.contenttype/<type>) and their view and edit actions.
+       Like Plone types, FTIs are updated in Python to keep their other properties
+       (plone.app.registry import step depends on typeinfo, no dependencies)."""
+    context.runImportStepFromProfile('profile-cedes.core:default', 'actions', run_dependencies=False)
+    context.runImportStepFromProfile('profile-cedes.core:default', 'plone.app.registry',
+                                     run_dependencies=False)
+    portal_types = api.portal.get_tool('portal_types')
+    for fti in portal_types.objectValues('Dexterity FTI'):
+        if not fti.klass.startswith('cedes.core.'):
+            continue
+        fti._updateProperty('icon_expr', 'string:contenttype/' + fti.getId().lower())
+        for action in fti.listActions():
+            if action.category == 'object' and action.id in ('view', 'edit'):
+                action.setIconExpression('string:toolbar-action/' + action.id)
+

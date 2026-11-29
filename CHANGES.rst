@@ -92,6 +92,13 @@ Changelog
   comment) and associated themes. Upgrade step to 11 renames the behavior and reindexes
   `SearchableText`.
   [gbastien]
+- Fixed "Icon resolver lookup of 'http:' failed" (and of ''): Plone 6 icons are names
+  of `@@iconresolver`, not image URLs. User actions use Plone icons (`plone-controlpanel`,
+  `plone-user`, `question-circle`, ...), type images are registered as
+  `plone.icon.contenttype/<type>` (the "Ajouter" menu displays them, `Theme`,
+  `PlanClassement` and `EmailContent` pointed to missing images) and view/edit actions of
+  types use `toolbar-action/view` and `toolbar-action/edit`. Upgrade step to 12.
+  [gbastien]
 - Display the faceted filters on the plan root (`PlanClassement`) so a search may be
   done from the plan: imported plan used smart facets that only display filters with
   paginated results. Upgrade step to 8 disables smart facets on `PlanClassement`.

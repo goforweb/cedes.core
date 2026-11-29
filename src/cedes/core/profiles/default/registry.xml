@@ -67,4 +67,97 @@
     <value key="jscompilation">++plone++cedes.core/cedes.js</value>
     <value key="last_compilation">2021-12-28 17:30:00.000Z</value>
   </records>
+
+  <!-- icons of types (icon resolver), used by type icon_expr -->
+  <record name="plone.icon.contenttype/articlegratuit">
+    <field type="plone.registry.field.TextLine">
+      <title>Article gratuit</title>
+    </field>
+    <value>++plone++cedes.core/articlegratuit.gif</value>
+  </record>
+
+  <record name="plone.icon.contenttype/articlepayant">
+    <field type="plone.registry.field.TextLine">
+      <title>Article payant</title>
+    </field>
+    <value>++plone++cedes.core/articlepayant.gif</value>
+  </record>
+
+  <record name="plone.icon.contenttype/audio">
+    <field type="plone.registry.field.TextLine">
+      <title>Audio</title>
+    </field>
+    <value>++plone++cedes.core/audio.gif</value>
+  </record>
+
+  <record name="plone.icon.contenttype/bibliographie">
+    <field type="plone.registry.field.TextLine">
+      <title>Ouvrage</title>
+    </field>
+    <value>++plone++cedes.core/bibliographie.gif</value>
+  </record>
+
+  <record name="plone.icon.contenttype/dossierstructure">
+    <field type="plone.registry.field.TextLine">
+      <title>Dossier structuré</title>
+    </field>
+    <value>++plone++cedes.core/dossierstructure.gif</value>
+  </record>
+
+  <record name="plone.icon.contenttype/emailcontent">
+    <field type="plone.registry.field.TextLine">
+      <title>Email</title>
+    </field>
+    <value>++plone++cedes.core/emailcontent.gif</value>
+  </record>
+
+  <record name="plone.icon.contenttype/planclassement">
+    <field type="plone.registry.field.TextLine">
+      <title>Plan de classement</title>
+    </field>
+    <value>++plone++cedes.core/theme.gif</value>
+  </record>
+
+  <record name="plone.icon.contenttype/point">
+    <field type="plone.registry.field.TextLine">
+      <title>Point</title>
+    </field>
+    <value>++plone++cedes.core/point.gif</value>
+  </record>
+
+  <record name="plone.icon.contenttype/sequenceapprentissage">
+    <field type="plone.registry.field.TextLine">
+      <title>Séquence d'apprentissage</title>
+    </field>
+    <value>++plone++cedes.core/sequenceapprentissage.gif</value>
+  </record>
+
+  <record name="plone.icon.contenttype/siteinternet">
+    <field type="plone.registry.field.TextLine">
+      <title>Site Internet</title>
+    </field>
+    <value>++plone++cedes.core/siteinternet.gif</value>
+  </record>
+
+  <record name="plone.icon.contenttype/statistiques">
+    <field type="plone.registry.field.TextLine">
+      <title>Statistiques</title>
+    </field>
+    <value>++plone++cedes.core/statistiques.gif</value>
+  </record>
+
+  <record name="plone.icon.contenttype/theme">
+    <field type="plone.registry.field.TextLine">
+      <title>Subdivision</title>
+    </field>
+    <value>++plone++cedes.core/theme.gif</value>
+  </record>
+
+  <record name="plone.icon.contenttype/video">
+    <field type="plone.registry.field.TextLine">
+      <title>Vidéo</title>
+    </field>
+    <value>++plone++cedes.core/video.gif</value>
+  </record>
+
 </registry>

@@ -11,6 +11,7 @@ from cedes.core.upgrades import upgrade_to_8
 from cedes.core.upgrades import upgrade_to_9
 from cedes.core.upgrades import upgrade_to_10
 from cedes.core.upgrades import upgrade_to_11
+from cedes.core.upgrades import upgrade_to_12
 from cedes.core.utils import get_intid
 from eea.facetednavigation.criteria.interfaces import ICriteria
 from eea.facetednavigation.interfaces import IDisableSmartFacets
@@ -23,6 +24,7 @@ from plone.app.querystring.interfaces import IQuerystringRegistryReader
 from plone.base.interfaces.resources import IBundleRegistry
 from plone.registry.interfaces import IRegistry
 from z3c.relationfield.relation import RelationValue
+from zope.annotation.interfaces import IAnnotations
 from zope.component import getUtility
 from zope.interface import directlyProvides
 from zope.interface import noLongerProvides
@@ -217,3 +219,41 @@ class TestUpgrades(unittest.TestCase):
         self.assertEqual(
             [brain.getId for brain in catalog(SearchableText='Macroéconomie', portal_type='ArticleGratuit')],
             ['article'])
+
+    def test_upgrade_to_12(self):
+        dossier = api.content.create(container=self.portal, type='DossierStructure',
+                                     id='dossier', title='Mon dossier')
+        # icons were Plone 4 image URLs or empty: user actions of the toolbar,
+        # types of the "Ajouter" menu and their view and edit tabs
+        user_actions = self.portal.portal_actions.user
+        for action_id, icon_expr in (('plone_setup', 'string:$portal_url/configuration.png'),
+                                     ('mon_compte', 'string:$portal_url/account.png'),
+                                     ('aide', 'string:$portal_url/help.png'),
+                                     ('broken_links', ''),
+                                     ('contact', '')):
+            user_actions[action_id].manage_changeProperties(icon_expr=icon_expr)
+        portal_types = self.portal.portal_types
+        for type_id in ('DossierStructure', 'Point'):
+            fti = portal_types[type_id]
+            fti._updateProperty('icon_expr', 'string:${portal_url}/++plone++cedes.core/point.gif')
+            for action in fti.listActions():
+                action.setIconExpression('')
+        with self.assertLogs('Products.CMFPlone.browser.icons', level='INFO') as logs:
+            html = dossier.restrictedTraverse('view')()
+        self.assertIn("Icon resolver lookup of 'http:' failed", '\n'.join(logs.output))
+        self.assertIn("Icon resolver lookup of '' failed", '\n'.join(logs.output))
+        self.assertIn('plone-contentmenu-factories', html)
+
+        upgrade_to_12(self.portal.portal_setup)
+        self.assertEqual(user_actions['plone_setup'].icon_expr, 'string:plone-controlpanel')
+        self.assertEqual(user_actions['contact'].icon_expr, 'string:plone-contact-info')
+        self.assertEqual(portal_types['Point'].icon_expr, 'string:contenttype/point')
+        self.assertEqual(portal_types['Point'].getActionObject('object/edit').getIconExpression(),
+                         'string:toolbar-action/edit')
+        # toolbar actions are memoized on the request, a new request in real life
+        del IAnnotations(self.layer['request'])['plone.memoize']
+        with self.assertNoLogs('Products.CMFPlone.browser.icons', level='INFO'):
+            html = dossier.restrictedTraverse('view')()
+        # the "Ajouter" menu displays the image of the Point type
+        self.assertIn('++plone++cedes.core/point.gif', html)
+

@@ -24,7 +24,7 @@
   </object>
   <object name="plone_setup" meta_type="CMF Action">
    <property name="visible">True</property>
-   <property name="icon_expr">string:$portal_url/configuration.png</property>
+   <property name="icon_expr">string:plone-controlpanel</property>
    <property name="available_expr">python:member.getId() == 'admin'</property>
   </object>
   <object name="undo" meta_type="CMF Action">
@@ -38,7 +38,7 @@
    <property name="title" i18n:translate="">Imprimer</property>
    <property name="description" i18n:translate=""></property>
    <property name="url_expr">string:javascript:this.print()</property>
-   <property name="icon_expr">string:$portal_url/print.png</property>
+   <property name="icon_expr">string:plone-print</property>
    <property name="available_expr">python:member is not None</property>
    <property name="permissions">
     <element value="View"/>
@@ -49,7 +49,7 @@
    <property name="title" i18n:translate="">Broken links</property>
    <property name="description" i18n:translate=""></property>
    <property name="url_expr">string:${globals_view/navigationRootUrl}/@@brokenlinks</property>
-   <property name="icon_expr"></property>
+   <property name="icon_expr">string:link-45deg</property>
    <property name="available_expr"></property>
    <property name="permissions">
     <element value="Manage portal"/>
@@ -60,7 +60,7 @@
    <property name="title" i18n:translate="">Mon compte</property>
    <property name="description" i18n:translate=""></property>
    <property name="url_expr">string:${portal_url}/@@my-account</property>
-   <property name="icon_expr">string:$portal_url/account.png</property>
+   <property name="icon_expr">string:plone-user</property>
    <property name="available_expr">python:member is not None</property>
    <property name="permissions">
     <element value="View"/>
@@ -71,7 +71,7 @@
    <property name="title" i18n:translate="">Aide</property>
    <property name="description" i18n:translate=""></property>
    <property name="url_expr">string:${portal_url}/pages/aide</property>
-   <property name="icon_expr">string:$portal_url/help.png</property>
+   <property name="icon_expr">string:question-circle</property>
    <property name="available_expr">python:member is not None</property>
    <property name="permissions">
     <element value="View"/>
@@ -82,7 +82,7 @@
    <property name="title" i18n:translate="">Contact</property>
    <property name="description" i18n:translate=""></property>
    <property name="url_expr">string:${portal_url}/@@contact-info</property>
-   <property name="icon_expr"></property>
+   <property name="icon_expr">string:plone-contact-info</property>
    <property name="available_expr"></property>
    <property name="permissions">
     <element value="View"/>
@@ -105,7 +105,7 @@
    <property name="title" i18n:translate="">Quitter</property>
    <property name="description" i18n:translate=""></property>
    <property name="url_expr">string:${portal_url}/logout</property>
-   <property name="icon_expr">string:$portal_url/quitter_red.png</property>
+   <property name="icon_expr">string:plone-logout</property>
    <property name="available_expr">python:member is not None</property>
    <property name="permissions">
     <element value="View"/>

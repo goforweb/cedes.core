@@ -7,7 +7,9 @@
 
 from cedes.core.config import CEDES_RESOURCE_TYPES
 from cedes.core.config import COUNTRIES
+from cedes.core.utils import normalize_searched_text
 from plone import api
+from plone.app.querystring.vocabularies import CatalogVocabularyFactory
 from plone.app.vocabularies.principals import GroupsFactory
 from plone.app.vocabularies.principals import PrincipalsFactory
 from plone.app.vocabularies.principals import UsersFactory
@@ -85,6 +87,23 @@ class CountriesVocabulary(object):
 
 
 CountriesVocabularyFactory = CountriesVocabulary()
+
+
+@implementer(IVocabularyFactory)
+class NormalizedCatalogVocabulary(CatalogVocabularyFactory):
+    """plone.app.vocabularies.Catalog whose searched text is normalized like the
+       SearchableText of resources, for related items widgets selecting resources
+       (singular and plural match, like the faceted search)."""
+
+    def __call__(self, context, query=None):
+        vocabulary = super(NormalizedCatalogVocabulary, self).__call__(context, query=query)
+        searchable_text = vocabulary.query.get('SearchableText')
+        if searchable_text:
+            searchable_text['query'] = normalize_searched_text(searchable_text['query'])
+        return vocabulary
+
+
+NormalizedCatalogVocabularyFactory = NormalizedCatalogVocabulary()
 
 
 # override principals/users/groups vocabularies to add caching

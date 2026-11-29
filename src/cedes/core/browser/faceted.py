@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 
-from cedes.core.utils import normalize_data
+from cedes.core.utils import normalize_searched_text
 from DateTime import DateTime
 from eea.facetednavigation.browser.app.query import FacetedQueryHandler
 from plone import api
@@ -45,11 +45,7 @@ class ThemeFacetedQueryHandler(FacetedQueryHandler):
         query = super(ThemeFacetedQueryHandler, self).criteria(sort, **kwargs)
 
         if 'SearchableText' in query:
-            normalized_query = normalize_data(query['SearchableText']['query'])
-            # we have to add back the ending '*' if necessary
-            if query['SearchableText']['query'].endswith('*'):
-                normalized_query = normalized_query + '*'
-            query['SearchableText']['query'] = normalized_query
+            query['SearchableText']['query'] = normalize_searched_text(query['SearchableText']['query'])
         # force sort_order descending
         if 'sort_order' in query:
             query['sort_order'] = 'descending'

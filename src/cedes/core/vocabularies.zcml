@@ -13,5 +13,7 @@
              name="cedes.core.vocabularies.facetedsortingvocabulary" />
     <utility component="cedes.core.vocabularies.CountriesVocabularyFactory"
              name="cedes.core.vocabularies.countriesvocabulary" />
+    <utility component="cedes.core.vocabularies.NormalizedCatalogVocabularyFactory"
+             name="cedes.core.vocabularies.normalizedcatalogvocabulary" />
 
 </configure>

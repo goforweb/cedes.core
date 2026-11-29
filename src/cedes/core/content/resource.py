@@ -75,7 +75,7 @@ class IResource(model.Schema):
     related_items = RelationList(
         title='Ressources liées',
         value_type=RelationChoice(
-            vocabulary='plone.app.vocabularies.Catalog',
+            vocabulary='cedes.core.vocabularies.normalizedcatalogvocabulary',
         ),
         required=False, )
 

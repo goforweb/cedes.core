@@ -111,6 +111,11 @@ Changelog
   converter of resources was never used either. Upgrade step to 14 reindexes
   `SearchableText` of resources.
   [gbastien]
+- Related items widgets selecting resources (`Point` resources, resource related
+  items) normalize the searched text like the faceted search, the
+  `cedes.core.vocabularies.normalizedcatalogvocabulary` vocabulary: searching
+  "entrepreneurs" finds again "Entrepreneurs ..." (as `Products.cedes` did).
+  [gbastien]
 - Display the faceted filters on the plan root (`PlanClassement`) so a search may be
   done from the plan: imported plan used smart facets that only display filters with
   paginated results. Upgrade step to 8 disables smart facets on `PlanClassement`.

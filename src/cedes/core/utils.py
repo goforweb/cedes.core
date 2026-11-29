@@ -50,6 +50,15 @@ def normalize_data(data):
     return ' '.join(res)
 
 
+def normalize_searched_text(text):
+    """Normalize a searched text like the SearchableText of resources (normalize_data),
+       keep its ending '*' that searches words starting with the last one."""
+    normalized_text = normalize_data(text)
+    if text.endswith('*'):
+        normalized_text += '*'
+    return normalized_text
+
+
 def get_modified_attrs(modified_event):
     """Useful in a IObjectModifiedEvent to get what fields were actually edited."""
     mod_attrs = [name for attr in modified_event.descriptions

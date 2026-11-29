@@ -49,7 +49,7 @@ class IPoint(model.Schema):
     cf_resources = RelationList(
         title='Ressources illustrant ce point',
         value_type=RelationChoice(
-            vocabulary='plone.app.vocabularies.Catalog',
+            vocabulary='cedes.core.vocabularies.normalizedcatalogvocabulary',
         ),
         required=False, )
 
